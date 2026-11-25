@@ -17,6 +17,7 @@ const STORAGE_KEYS = {
   PROFILE: 'act_user_profile',
   THERAPY_NOTES: 'act_therapy_reflections',
   EMOTIONAL_CHECKINS: 'act_emotional_checkins',
+  MENTAL_TANGLES: 'act_mental_tangles',
   STORAGE_MODE: 'act_storage_mode',
   VAULT_META: 'act_privacy_vault_meta',
   BIOMETRIC_LOCAL: 'act_biometric_local_wrap',
@@ -39,7 +40,8 @@ const SERVER_ARRAY_KEYS = new Set([
   'deconstruct',
   'pivots',
   'therapyNotes',
-  'emotionalCheckins'
+  'emotionalCheckins',
+  'mentalTangles'
 ]);
 
 const SERVER_KEY_MAP = {
@@ -56,6 +58,7 @@ const SERVER_KEY_MAP = {
   [STORAGE_KEYS.PROFILE]: 'profile',
   [STORAGE_KEYS.THERAPY_NOTES]: 'therapyNotes',
   [STORAGE_KEYS.EMOTIONAL_CHECKINS]: 'emotionalCheckins',
+  [STORAGE_KEYS.MENTAL_TANGLES]: 'mentalTangles',
   [STORAGE_KEYS.VAULT_META]: 'vaultMeta'
 };
 
@@ -72,7 +75,8 @@ const DATA_STORAGE_KEYS = [
   STORAGE_KEYS.PIVOTS,
   STORAGE_KEYS.PROFILE,
   STORAGE_KEYS.THERAPY_NOTES,
-  STORAGE_KEYS.EMOTIONAL_CHECKINS
+  STORAGE_KEYS.EMOTIONAL_CHECKINS,
+  STORAGE_KEYS.MENTAL_TANGLES
 ];
 
 const DEFAULT_ANCHORS = [
@@ -915,7 +919,8 @@ class StateManager {
       pivots: this.getPivots(),
       profile: this.getProfile(),
       therapyNotes: this.getTherapyReflections(),
-      emotionalCheckins: this.getEmotionalCheckins()
+      emotionalCheckins: this.getEmotionalCheckins(),
+      mentalTangles: this.getMentalTangles()
     };
   }
 
@@ -1335,6 +1340,69 @@ class StateManager {
     return newEntry;
   }
 
+  // SUB-APP: MENTAL TANGLE (DESPEJAR LA MARAÑA)
+  getMentalTangles() {
+    return this.getStoreItem(STORAGE_KEYS.MENTAL_TANGLES, []);
+  }
+
+  addMentalTangle(entryData) {
+    const entries = this.getMentalTangles();
+    const rawThreads = Array.isArray(entryData.threads) ? entryData.threads : [];
+    const normalizedThreads = rawThreads
+      .map((t, idx) => {
+        const label = String(typeof t === 'string' ? t : (t?.label || '')).trim();
+        if (!label) return null;
+        return {
+          id: (typeof t === 'object' && t?.id) ? String(t.id) : `thr_${Date.now()}_${idx}_${Math.random().toString(36).substr(2, 4)}`,
+          label,
+          status: (typeof t === 'object' && t?.status) ? t.status : 'active', // 'active' | 'paused' | 'derived' | 'released'
+          valueRef: (typeof t === 'object' && t?.valueRef) ? String(t.valueRef) : '',
+          derivedTo: (typeof t === 'object' && t?.derivedTo) ? String(t.derivedTo) : '',
+          updatedAt: Date.now()
+        };
+      })
+      .filter(Boolean)
+      .slice(0, 3);
+
+    const newEntry = {
+      id: 'tangle_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+      timestamp: Date.now(),
+      updatedAt: Date.now(),
+      brainDump: String(entryData.brainDump || '').trim(),
+      threads: normalizedThreads,
+      status: entryData.status || 'resting' // 'resting' | 'reviewed'
+    };
+    entries.unshift(newEntry);
+    this.persistKey(STORAGE_KEYS.MENTAL_TANGLES, entries);
+    this.notify('mental_tangle_added', newEntry);
+    return newEntry;
+  }
+
+  updateMentalTangle(tangleId, updates) {
+    const entries = this.getMentalTangles();
+    const idx = entries.findIndex(e => e.id === tangleId);
+    if (idx === -1) return null;
+    const current = entries[idx];
+    const next = {
+      ...current,
+      ...updates,
+      updatedAt: Date.now()
+    };
+    if (Array.isArray(next.threads)) {
+      next.threads = next.threads.slice(0, 3);
+    }
+    entries[idx] = next;
+    this.persistKey(STORAGE_KEYS.MENTAL_TANGLES, entries);
+    this.notify('mental_tangle_updated', next);
+    return next;
+  }
+
+  deleteMentalTangle(tangleId) {
+    const entries = this.getMentalTangles().filter(e => e.id !== tangleId);
+    this.persistKey(STORAGE_KEYS.MENTAL_TANGLES, entries);
+    this.notify('mental_tangle_deleted', tangleId);
+  }
+
   // SUB-APP 6: PILL FAVORITES
   getPillFavorites() {
     return this.getStoreItem(STORAGE_KEYS.PILL_FAVORITES, []);
@@ -1474,7 +1542,8 @@ class StateManager {
       this.getDeconstructedStatements(),
       this.getPivots(),
       this.getTherapyReflections(),
-      this.getEmotionalCheckins()
+      this.getEmotionalCheckins(),
+      this.getMentalTangles()
     ];
     return lists.reduce((acc, arr) => acc + arr.filter(item => this.isExampleItem(item)).length, 0);
   }
@@ -1504,6 +1573,7 @@ class StateManager {
     this.persistKey(STORAGE_KEYS.PIVOTS, this.getPivots().filter(x => !this.isExampleItem(x)), false);
     this.persistKey(STORAGE_KEYS.THERAPY_NOTES, this.getTherapyReflections().filter(x => !this.isExampleItem(x)), false);
     this.persistKey(STORAGE_KEYS.EMOTIONAL_CHECKINS, this.getEmotionalCheckins().filter(x => !this.isExampleItem(x)), false);
+    this.persistKey(STORAGE_KEYS.MENTAL_TANGLES, this.getMentalTangles().filter(x => !this.isExampleItem(x)), false);
 
     this.pushFullStateToServer();
     this.notify('examples_cleared', removedCount);
@@ -2201,7 +2271,8 @@ class StateManager {
       settings: this.getSettings(),
       profile: this.getProfile(),
       therapyNotes: this.getTherapyReflections(),
-      emotionalCheckins: this.getEmotionalCheckins()
+      emotionalCheckins: this.getEmotionalCheckins(),
+      mentalTangles: this.getMentalTangles()
     }, null, 2);
   }
 
@@ -2229,6 +2300,9 @@ class StateManager {
       }
       if (Array.isArray(data.emotionalCheckins)) {
         this.persistKey(STORAGE_KEYS.EMOTIONAL_CHECKINS, data.emotionalCheckins, false);
+      }
+      if (Array.isArray(data.mentalTangles)) {
+        this.persistKey(STORAGE_KEYS.MENTAL_TANGLES, data.mentalTangles, false);
       }
       this.pushFullStateToServer();
       this.notify('data_imported', null);
@@ -2260,6 +2334,7 @@ class StateManager {
     }, false);
     this.persistKey(STORAGE_KEYS.THERAPY_NOTES, [], false);
     this.persistKey(STORAGE_KEYS.EMOTIONAL_CHECKINS, [], false);
+    this.persistKey(STORAGE_KEYS.MENTAL_TANGLES, [], false);
     this.pushFullStateToServer();
     this.notify('data_cleared', null);
   }
@@ -2722,6 +2797,35 @@ class StateManager {
       }
     ];
 
+    const sampleMentalTangles = [
+      {
+        id: 'demo_tangle_1',
+        isExample: true,
+        timestamp: now - 1 * day,
+        updatedAt: now - 1 * day,
+        brainDump: 'Tengo que contestar el mensaje de mi hermano, pero al pensarlo me acuerdo de la entrega del viernes en el trabajo y me entra agobio porque además no he dormido bien y siento que llego tarde a todo.',
+        status: 'resting',
+        threads: [
+          {
+            id: 'demo_thr_1',
+            label: 'Responder a mi hermano sin prisas ni culpa',
+            status: 'paused',
+            valueRef: 'Honestidad',
+            derivedTo: '',
+            updatedAt: now - 1 * day
+          },
+          {
+            id: 'demo_thr_2',
+            label: 'Cerrar lo esencial de la entrega del viernes',
+            status: 'active',
+            valueRef: 'Autocuidado',
+            derivedTo: '',
+            updatedAt: now - 1 * day
+          }
+        ]
+      }
+    ];
+
     const existingProfile = this.getProfile();
     const mergedProfile = {
       ...existingProfile,
@@ -2798,6 +2902,7 @@ class StateManager {
 
     this.persistKey(STORAGE_KEYS.THERAPY_NOTES, mergeWithUserItems(this.getTherapyReflections(), sampleTherapyReflections), false);
     this.persistKey(STORAGE_KEYS.EMOTIONAL_CHECKINS, mergeWithUserItems(this.getEmotionalCheckins(), sampleEmotionalCheckins), false);
+    this.persistKey(STORAGE_KEYS.MENTAL_TANGLES, mergeWithUserItems(this.getMentalTangles(), sampleMentalTangles), false);
 
     this.pushFullStateToServer();
     if (typeof window !== 'undefined' && window.i18n?.isEn?.()) {

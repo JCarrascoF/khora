@@ -141,6 +141,24 @@
       ]
     },
     {
+      "id": "mental-tangle",
+      "name": "Despejar la Maraña (Enredo Mental)",
+      "group": "ahora",
+      "route": "#mental-tangle",
+      "file": "public/js/subapp-mental-tangle.js",
+      "render_method": "render",
+      "parent": "home",
+      "trigger": "Click en opción 'Tengo mil cosas cruzadas y no sé por dónde empezar' de Inicio",
+      "archetype": "multi-step-form",
+      "characteristics": ["stepper-pills", "bottom-actions-bar", "help-trigger"],
+      "css_selectors": [".tangle-review-list", ".tangle-thread-card", ".tangle-raw-disclosure"],
+      "steps": [
+        { "step": 1, "id": "mental-tangle-step1", "name": "Descargar", "render_method": "renderStep1", "pattern": "textarea-defusion" },
+        { "step": 2, "id": "mental-tangle-step2", "name": "Extraer", "render_method": "renderStep2", "pattern": "threads-extraction" },
+        { "step": 3, "id": "mental-tangle-step3", "name": "Releer", "render_method": "renderStep3", "pattern": "threads-review" }
+      ]
+    },
+    {
       "id": "false-peace",
       "name": "Espejo de la Paz Falsa (Acabo de Ceder)",
       "group": "ahora",

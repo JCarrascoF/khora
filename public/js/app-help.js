@@ -59,6 +59,19 @@
           ],
           tip: 'Pasa de «¿qué esperan que haga?» a «¿qué clase de persona elijo ser aquí?».'
         },
+        'mental-tangle': {
+          title: 'Despejar la Maraña — De la nebulosa a 1–3 hilos',
+          time: '2-5 min',
+          does: 'Vaciar el ruido mental por escrito, extraer 1–3 hilos clave y mirarlos desde fuera.',
+          brings: 'Salir de la saturación de memoria de trabajo sin convertir tu mente en una lista de tareas.',
+          whenToUse: 'Cuando piensas en algo pendiente, salta otra cosa por asociación y sientes una nebulosa que te impide pensar con claridad.',
+          steps: [
+            '1. Descargar: suelta todo lo que se está cruzando en tu cabeza, sin orden ni filtro.',
+            '2. Extraer: condensa ese ruido en 1–3 hilos concretos nombrables.',
+            '3. Releer con aire: al instante o unos minutos después, mira solo los hilos extraídos para pausarlos sin culpa, conectarlos con un valor o derivar alguno.'
+          ],
+          tip: 'No hace falta resolverlo todo hoy: dejar un hilo en pausa consciente también es elegir con calma.'
+        },
         'toolkit': {
           title:'Botiquín (Micro-Trucos)',
           time:'30-60 seg',
@@ -295,6 +308,19 @@
             '3. Fija una micro-acción concreta y honesta que dependa al 100% de ti.'
           ],
           note: 'Pasa de «¿qué esperan que haga?» a «¿qué clase de persona elijo ser aquí?».'
+        },
+        'mental-tangle': {
+          title: 'Despejar la Maraña — De la nebulosa a 1–3 hilos',
+          time: '2-5 min',
+          does: 'Vaciar el ruido mental por escrito, extraer 1–3 hilos clave y mirarlos desde fuera.',
+          brings: 'Salir de la saturación de memoria de trabajo sin convertir tu mente en una lista de tareas.',
+          summary: 'Cuando piensas en algo pendiente, salta otra cosa por asociación y sientes una nebulosa que te impide pensar con claridad.',
+          bullets: [
+            '1. Descargar: suelta todo lo que se está cruzando en tu cabeza, sin orden ni filtro.',
+            '2. Extraer: condensa ese ruido en 1–3 hilos concretos nombrables.',
+            '3. Releer con aire: mira solo los hilos extraídos para pausarlos sin culpa, conectarlos con un valor o derivar alguno.'
+          ],
+          note: 'No hace falta resolverlo todo hoy: dejar un hilo en pausa consciente también es elegir con calma.'
         },
         'nortes-recientes': {
           title:'Nortes Fijados Recientemente',

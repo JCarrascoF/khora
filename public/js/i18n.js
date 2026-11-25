@@ -1024,6 +1024,21 @@
         return false;
       });
 
+      syncCollection(STORAGE_KEYS.MENTAL_TANGLES, sm.getMentalTangles, (it, es, en, enMode) => {
+        if (it.brainDump === es.brainDump || it.brainDump === en.brainDump) {
+          it.brainDump = enMode ? en.brainDump : es.brainDump;
+          if (Array.isArray(it.threads) && Array.isArray(en.threads) && Array.isArray(es.threads)) {
+            it.threads.forEach((thr, idx) => {
+              if (en.threads[idx] && es.threads[idx]) {
+                thr.label = enMode ? en.threads[idx] : es.threads[idx];
+              }
+            });
+          }
+          return true;
+        }
+        return false;
+      });
+
       syncCollection(STORAGE_KEYS.DECONSTRUCT, sm.getDeconstructedStatements, (it, es, en, enMode) => {
         if (it.rigidLabel === es.rigidLabel || it.rigidLabel === en.rigidLabel) {
           it.rigidLabel = enMode ? en.rigidLabel : es.rigidLabel;

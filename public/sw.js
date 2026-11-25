@@ -15,6 +15,7 @@ const ASSETS_TO_CACHE = [
   './js/subapp-act-space.js?v=1.4.0',
   './js/subapp-pattern-radar.js?v=1.4.0',
   './js/subapp-values-compass.js?v=1.4.0',
+  './js/subapp-mental-tangle.js?v=1.4.0',
   './js/subapp-pills-anchors.js?v=1.4.0',
   './js/subapp-insight.js?v=1.4.0',
   './js/app-settings.js?v=1.4.0',

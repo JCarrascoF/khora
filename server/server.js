@@ -34,7 +34,8 @@ const ARRAY_KEYS = [
   'deconstruct',
   'pivots',
   'therapyNotes',
-  'emotionalCheckins'
+  'emotionalCheckins',
+  'mentalTangles'
 ];
 
 const SINGLETON_KEYS = [

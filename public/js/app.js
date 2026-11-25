@@ -189,7 +189,10 @@ class AppController {
       'insight-calendario': 'calendar',
       'insight-calendar': 'calendar',
       'learn': 'readings',
-      'aprender': 'readings'
+      'aprender': 'readings',
+      'enredo': 'mental-tangle',
+      'marana': 'mental-tangle',
+      'desenredar': 'mental-tangle'
     };
 
     this.navGroups = {
@@ -198,6 +201,7 @@ class AppController {
         items: [
           { id:'home', icon:'', label:'Inicio' },
           { id:'act-space', icon:'', label:'Procesar Emoción' },
+          { id:'mental-tangle', icon:'', label:'Despejar la Maraña' },
           { id:'toolkit', icon:'', label:'Botiquín' },
           { id:'compass', icon:'', label:'Elegir qué Hacer' },
           { id:'false-peace', icon:'', label:'Acabo de Ceder' }
@@ -272,6 +276,7 @@ class AppController {
     if (window.espacioActApp) window.espacioActApp.init();
     if (window.radarPatronesApp) window.radarPatronesApp.init();
     if (window.brujulaValoresApp) window.brujulaValoresApp.init();
+    if (window.mentalTangleApp) window.mentalTangleApp.init();
     if (window.pildorasAnclajesApp) window.pildorasAnclajesApp.init();
     if (window.insightApp) window.insightApp.init();
     this.renderGuiaInicio();
@@ -286,7 +291,7 @@ class AppController {
     // Check url hash if present & support browser Back / Forward (hashchange)
     this.validViews = [
       'home', 'guide',
-      'act-space', 'toolkit', 'compass', 'false-peace', 'readings', 'pills-anchors',
+      'act-space', 'mental-tangle', 'toolkit', 'compass', 'false-peace', 'readings', 'pills-anchors',
       'values', 'bus', 'anchors', 'patterns',
       'therapy', 'calendar', 'history', 'charts'
     ];
@@ -691,7 +696,7 @@ class AppController {
     if (appFooter) {
       appFooter.hidden = sectionId !== 'home';
     }
-    const immersiveViews = new Set(['act-space', 'false-peace', 'compass']);
+    const immersiveViews = new Set(['act-space', 'false-peace', 'compass', 'mental-tangle']);
     if (!immersiveViews.has(sectionId)) {
       this.setFlowImmersive(false);
     }
@@ -783,6 +788,9 @@ class AppController {
       this.setFlowImmersive(true, { label: isEn ? 'Values Compass' : 'Brújula de Valores' });
       window.brujulaValoresApp.render();
       window.brujulaValoresApp.bindEvents();
+    } else if (sectionId === 'mental-tangle' && window.mentalTangleApp) {
+      this.setFlowImmersive(true);
+      window.mentalTangleApp.onEnterView();
     } else if (sectionId === 'pills-anchors' && window.pildorasAnclajesApp) {
       window.pildorasAnclajesApp.render();
       window.pildorasAnclajesApp.bindEvents();
@@ -853,6 +861,14 @@ class AppController {
         does: isEn
           ? 'Put what you feel into words, <span class="act-term" data-term="defusion">let go of the mental struggle</span>, and give <span class="act-term" data-term="aceptacion">your body a breather</span>.'
           : 'Pon en palabras lo que sientes, <span class="act-term" data-term="defusion">suelta la pelea mental</span> y dale un <span class="act-term" data-term="aceptacion">respiro a tu cuerpo</span>.'
+      },
+      {
+        view: 'mental-tangle',
+        primary: false,
+        title: 'Tengo mil cosas cruzadas y no sé por dónde empezar',
+        does: isEn
+          ? 'Empty the tangle onto the screen, <span class="act-term" data-term="defusion">name 1–3 key threads</span>, and read them back with breathing room.'
+          : 'Saca la maraña fuera de la cabeza, <span class="act-term" data-term="defusion">nombra 1–3 hilos clave</span> y reléelos con aire.'
       },
       {
         view: 'toolkit',
@@ -1329,6 +1345,10 @@ class AppController {
           {
             name: tr('Procesar Emoción (Espacio ACT)'),
             text: tr('úsalo cuando sientes una emoción intensa y tienes unos minutos para atravesarla en 7 pasos: bajar el ruido mental, notar el cuerpo y elegir un gesto con sentido.')
+          },
+          {
+            name: tr('Despejar la Maraña'),
+            text: tr('úsalo cuando se te cruzan varios frentes pendientes en la cabeza: vacía el ruido por escrito, extrae 1–3 hilos clave y reléelos con aire o déjalos en pausa consciente.')
           },
           {
             name: tr('Botiquín'),
