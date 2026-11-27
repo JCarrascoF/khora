@@ -11,3 +11,9 @@
     - `major`: cambios incompatibles (formato de datos/cifrado, SQLite o API).
     - Sin bump si la PR solo toca docs, tests o CI. (Si hay duda entre niveles, pregunta antes.)
   - Para aplicar el bump: actualiza `package.json`, ejecuta `npm run sync:version` y valida con `npm run check`.
+
+## Reglas de UI y Superficies
+
+- Consulta [ui-catalog.json](ui-catalog.json) antes de crear o modificar pantallas, modales o flujos, y valida cambios con `npm run ui:check`.
+- **Flujos guiados multipaso**: usa `window.KhoraUI.renderTypeformShell({ ..., stepHtml, footerHtml })` (pasando `footerHtml` fuera del stage animado) junto con `window.app.setFlowImmersive(true, { onExit, label })` (no modales ad-hoc).
+- **Cajas y temas (`editorial`, `lino` y `Subrayado`/`Relleno`)**: usa exclusivamente tokens definidos en `public/css/styles.css` (`--bg-surface`, `--bg-surface-elevated`, `--border-subtle`, `--border-focus`, `--sage-500`, `--text-primary`, `--text-muted`), envuelve los `:hover` de tarjetas en `@media (hover: hover)`, añade siempre reglas explícitas para `[data-surface="lino"]` en contenedores nuevos y adapta botones/chips a `[data-buttons="editorial"]` (*Relleno*) vs *Subrayado* por defecto.

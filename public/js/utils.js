@@ -86,11 +86,6 @@
 
     prepareTypeformTransition(containerOrId) {
       if (typeof document === 'undefined') return;
-      if (pendingSwipeCommit) {
-        pendingLeavingHtml = '';
-        pendingLeavingTitleHtml = '';
-        return;
-      }
       const root = typeof containerOrId === 'string'
         ? document.getElementById(containerOrId)
         : containerOrId;
@@ -142,6 +137,8 @@
      * @param {string} [options.helpTopic] - Optional contextual help topic key
      * @param {string} [options.bodyId='typeform-step-body'] - ID for the step body container
      * @param {string} [options.stepHtml=''] - Inner HTML for the current step
+     * @param {string} [options.stepHtml=''] - HTML content of the active step
+     * @param {string} [options.footerHtml=''] - Optional HTML rendered inside .act-typeform-footer outside the animated stage
      * @param {boolean} [options.compact=false] - Compact mode for modals (no outer max-width margin)
      * @returns {string} HTML string
      */
@@ -154,6 +151,7 @@
       backLabel = '← Volver',
       bodyId = 'typeform-step-body',
       stepHtml = '',
+      footerHtml = '',
       compact = false
     }) {
       const esc = escapeHtml;
@@ -218,6 +216,7 @@
           <div id="${esc(bodyId)}" class="act-typeform-stage">
             ${stepHtml}
           </div>
+          ${footerHtml ? `<div class="act-typeform-footer">${footerHtml}</div>` : ''}
         </div>
       `.trim();
     },
@@ -236,27 +235,37 @@
         : containerOrId;
       if (!root) return;
       const stage = root.querySelector?.('.act-typeform-stage');
+      const shell = root.querySelector?.('.act-typeform-shell');
+      const footer = stage?.querySelector?.('.act-typeform-footer');
+      if (shell && footer) {
+        // Keep fixed mobile dock outside transformed .act-typeform-stage so it never jumps mid-screen during slide
+        shell.appendChild(footer);
+      }
       const commitState = pendingSwipeCommit;
       const leavingHtml = pendingLeavingHtml;
       const leavingTitleHtml = pendingLeavingTitleHtml;
       pendingSwipeCommit = null;
       pendingLeavingHtml = '';
       pendingLeavingTitleHtml = '';
-      // Ghost lifetime: derive from the CSS motion token so removal never clips the animation.
-      let ghostMs = 440;
+      let ghostMs = 340;
       if (stage && prevStep && nextStep && prevStep !== nextStep) {
         const isNext = nextStep > prevStep;
         try {
           const token = getComputedStyle(document.documentElement).getPropertyValue('--motion-nav-duration').trim();
           const ms = token.endsWith('ms') ? Number.parseFloat(token) : Number.parseFloat(token) * 1000;
-          if (Number.isFinite(ms) && ms > 0) ghostMs = Math.round(ms) + 40;
+          if (Number.isFinite(ms) && ms > 0) ghostMs = Math.round(ms * 0.8) + 20;
         } catch {
           // Fall back to the default
         }
-        if (leavingHtml && !commitState && typeof document.createElement === 'function') {
+        stage.querySelector?.('.act-typeform-leaving')?.remove?.();
+        if (leavingHtml && typeof document.createElement === 'function') {
           const ghost = document.createElement('div');
           ghost.className = `act-typeform-leaving ${isNext ? 'leave-to-left' : 'leave-to-right'}`;
           ghost.setAttribute('aria-hidden', 'true');
+          if (commitState && typeof commitState.leaveX === 'number') {
+            ghost.style?.setProperty?.('--swipe-leave-start-x', `${Math.round(commitState.leaveX)}px`);
+            ghost.style?.setProperty?.('--swipe-leave-start-opacity', String(commitState.leaveOpacity ?? 1));
+          }
           ghost.innerHTML = leavingHtml;
           stage.appendChild(ghost);
           setTimeout(() => ghost.remove?.(), ghostMs);
@@ -785,7 +794,9 @@
         const hasPreview = typeof activeCtx.getPreviewHtml === 'function';
         const commitState = {
           offset: visualDeltaX + (dir === 'next' ? vw : -vw),
-          opacity: hasPreview ? Number(progress.toFixed(3)) : Number(Math.max(0.25, progress).toFixed(3))
+          opacity: hasPreview ? Number(progress.toFixed(3)) : Number(Math.max(0.25, progress).toFixed(3)),
+          leaveX: visualDeltaX,
+          leaveOpacity: Number(Math.max(0.35, 1 - progress * 0.45).toFixed(3))
         };
 
         const ctx = activeCtx;
@@ -811,6 +822,81 @@
     splashSvg
   });
 
+  const KhoraClimate = Object.freeze({
+    TONES: [
+      { id: 1, key: 'stormy', labelEs: 'Tormentoso', labelEn: 'Stormy', hintEs: 'Muy pesado o desbordado', hintEn: 'Very heavy or overwhelmed' },
+      { id: 2, key: 'heavy', labelEs: 'Cargado', labelEn: 'Heavy', hintEs: 'Revuelto o con presión', hintEn: 'Stirred up or pressured' },
+      { id: 3, key: 'neutral', labelEs: 'Neutro', labelEn: 'Neutral', hintEs: 'Estable o en pausa', hintEn: 'Steady or on pause' },
+      { id: 4, key: 'light', labelEs: 'Ligero', labelEn: 'Light', hintEs: 'Despejado o respirable', hintEn: 'Clear or breathable' },
+      { id: 5, key: 'serene', labelEs: 'Sereno', labelEn: 'Serene', hintEs: 'En calma o conectado/a', hintEn: 'Calm or grounded' }
+    ],
+    TAGS: [
+      { id: 'Revoltijo', en: 'Mixed-up' },
+      { id: 'Niebla mental', en: 'Brain fog' },
+      { id: 'Nudo', en: 'Knot' },
+      { id: 'Saturación', en: 'Overload' },
+      { id: 'Agotamiento', en: 'Exhaustion' },
+      { id: 'Inquietud', en: 'Restlessness' },
+      { id: 'Tristeza', en: 'Sadness' },
+      { id: 'Desconexión', en: 'Disconnection' },
+      { id: 'Alivio', en: 'Relief' },
+      { id: 'Calma', en: 'Calm' },
+      { id: 'Gratitud', en: 'Gratitude' },
+      { id: 'Claridad', en: 'Clarity' }
+    ],
+    AREAS: [
+      { id: 'Trabajo', en: 'Work' },
+      { id: 'Pareja', en: 'Partner' },
+      { id: 'Familia', en: 'Family' },
+      { id: 'Amistades', en: 'Friends' },
+      { id: 'Salud / Descanso', en: 'Health / Rest' },
+      { id: 'Otro', en: 'Other' }
+    ],
+    STANCES: [
+      { id: 'fighting', labelEs: 'Peleando / evitándolo', labelEn: 'Fighting / avoiding it' },
+      { id: 'making_room', labelEs: 'Haciéndole hueco', labelEn: 'Making room for it' },
+      { id: 'values_step', labelEs: 'Caminando hacia mis valores', labelEn: 'Stepping toward my values' }
+    ],
+    getTone(id) {
+      return this.TONES.find(t => t.id === Number(id)) || this.TONES[2];
+    },
+    getToneLabel(id, isEn = false) {
+      const t = this.getTone(id);
+      return isEn ? t.labelEn : t.labelEs;
+    },
+    getToneIcon(id, size = 20) {
+      const s = Number(size) || 20;
+      const base = `width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;
+      switch (Number(id)) {
+        case 1: // Stormy - cloud + lightning
+          return `<svg ${base}><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="m13 13-2 4h3l-2 4"/></svg>`;
+        case 2: // Heavy - cloud + rain
+          return `<svg ${base}><path d="M17.5 17H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M9 20v2"/><path d="M13 20v2"/><path d="M17 20v2"/></svg>`;
+        case 3: // Neutral - calm cloud
+          return `<svg ${base}><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`;
+        case 4: // Light - sun behind cloud
+          return `<svg ${base}><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg>`;
+        case 5: // Serene - clear sun
+          return `<svg ${base}><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
+        default:
+          return `<svg ${base}><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`;
+      }
+    },
+    getTagLabel(tag, isEn = false) {
+      const needle = String(tag || '').toLowerCase();
+      const found = this.TAGS.find(t => t.id.toLowerCase() === needle)
+        || this.AREAS.find(a => a.id.toLowerCase() === needle);
+      if (!found) return String(tag || '');
+      return isEn ? found.en : found.id;
+    },
+    getStanceLabel(id, isEn = false) {
+      const found = this.STANCES.find(s => s.id === id);
+      if (!found) return '';
+      return isEn ? found.labelEn : found.labelEs;
+    }
+  });
+
   global.KhoraSwipe = KhoraSwipe;
   global.KhoraUI = KhoraUI;
+  global.KhoraClimate = KhoraClimate;
 })(typeof window !== 'undefined' ? window : globalThis);

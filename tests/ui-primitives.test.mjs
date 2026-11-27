@@ -167,3 +167,19 @@ test('KhoraUI.renderTypeformShell renders exit control, compact mobile step drop
   assert.doesNotMatch(html, /●/);
   assert.match(html, /class="act-step-pill active" data-goto-step="2"/);
 });
+
+test('KhoraUI.renderTypeformShell renders footerHtml outside .act-typeform-stage', () => {
+  const KhoraUI = loadKhoraUI();
+  const html = KhoraUI.renderTypeformShell({
+    currentStep: 1,
+    totalSteps: 2,
+    steps: [{ step: 1, label: '1. Uno' }, { step: 2, label: '2. Dos' }],
+    bodyId: 'test-stage',
+    stepHtml: '<p>Step body</p>',
+    footerHtml: '<button type="button">Next</button>'
+  });
+
+  const stageEnd = html.indexOf('</div>', html.indexOf('id="test-stage"'));
+  const footerStart = html.indexOf('class="act-typeform-footer"');
+  assert.ok(stageEnd !== -1 && footerStart > stageEnd);
+});
