@@ -5,7 +5,7 @@
 
 class InsightApp {
   constructor() {
-    this.activeInsightTab = 'terapia'; // 'terapia' | 'graficos' | 'historial'
+    this.activeInsightTab = 'calendario'; // 'calendario' | 'terapia' | 'graficos' | 'historial'
     this.filterType = 'all'; // 'all' | 'paz_falsa' | 'act_crisis' | 'pending_integration'
     this.emotionFilter = 'all'; // 'all' | 'miedo' | 'ira' | 'tristeza' | 'agotamiento' | 'aversion' | 'sorpresa' | 'alegria' | 'exact:<id>'
     this.contextFilter = 'all'; // 'all' | 'Pareja' | 'Trabajo' | 'Familia' | 'Amigos' | 'Otro'
@@ -15,6 +15,10 @@ class InsightApp {
     this.therapyFilter = 'all'; // 'all' | 'pending' | 'discussed'
     this.activeFollowUpId = null;
     this.activeFollowUpType = null;
+    const now = new Date();
+    this.calendarYear = now.getFullYear();
+    this.calendarMonth = now.getMonth();
+    this.selectedCalendarDate = null;
   }
 
   init() {
@@ -37,7 +41,6 @@ class InsightApp {
     const container = document.getElementById('insight-view');
     if (!container) return;
 
-    const analytics = window.stateManager.getAnalytics();
     const pfEntries = window.stateManager.getPazFalsaEntries();
     const actEntries = window.stateManager.getActCrisisEntries();
     const hexHistory = window.stateManager.getHexaflexHistory();
@@ -47,41 +50,239 @@ class InsightApp {
     let tabContentHtml = '';
     if (this.activeInsightTab === 'graficos') {
       tabContentHtml = this.renderGraficosTab(latestHex);
+    } else if (this.activeInsightTab === 'calendario') {
+      tabContentHtml = this.renderCalendarioTab(pfEntries, actEntries);
     } else if (this.activeInsightTab === 'historial') {
       tabContentHtml = this.renderHistorialTab(pfEntries, actEntries);
-    } else if (this.activeInsightTab === 'actividad') {
-      tabContentHtml = this.renderRecentActivitySection();
     } else {
       tabContentHtml = this.renderTherapyReflectionsSection(therapyReflections);
     }
 
-    container.innerHTML = `
-      <!-- KPI Top Summary -->
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-number">${analytics.totalPf}</div>
-          <div class="kpi-label">Falsa Paz Registrada</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-number">${analytics.avgTollScore}<small style="font-size: 1rem;">/100</small></div>
-          <div class="kpi-label">Índice Autoabandono</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-number">${analytics.valueChoiceRatio}%</div>
-          <div class="kpi-label">Elección por Valores</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-number">-${analytics.avgDefusionReduction}</div>
-          <div class="kpi-label">Reducción Media Crisis</div>
-        </div>
-      </div>
-
-      ${tabContentHtml}
-    `;
+    container.innerHTML = tabContentHtml;
 
     if (this.activeInsightTab === 'graficos') {
       setTimeout(() => this.drawCharts(), 50);
     }
+  }
+
+  renderCalendarioTab(pfEntries = [], actEntries = []) {
+    const isEn = window.i18n?.getLang?.() === 'en';
+    const climate = window.KhoraClimate;
+    const sm = window.stateManager;
+    if (!climate || !sm) return '';
+
+    const todayKey = sm.formatLocalDateKey();
+    if (!this.selectedCalendarDate) this.selectedCalendarDate = todayKey;
+
+    const year = this.calendarYear;
+    const month = this.calendarMonth;
+    const monthNamesEs = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    const monthNamesEn = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const weekdays = isEn ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+    const monthTitle = `${(isEn ? monthNamesEn : monthNamesEs)[month]} ${year}`;
+
+    const checkins = sm.getEmotionalCheckins();
+    const checkinsByDate = new Map();
+    checkins.forEach(c => {
+      if (!c.date) return;
+      if (!checkinsByDate.has(c.date)) checkinsByDate.set(c.date, []);
+      checkinsByDate.get(c.date).push(c);
+    });
+
+    const activityByDate = new Map();
+    const addActivity = (ts, type, item) => {
+      if (!ts) return;
+      const key = sm.formatLocalDateKey(ts);
+      if (!activityByDate.has(key)) activityByDate.set(key, []);
+      activityByDate.get(key).push({ type, item });
+    };
+    actEntries.forEach(a => addActivity(a.timestamp, 'act', a));
+    pfEntries.forEach(p => addActivity(p.timestamp, 'pf', p));
+    sm.getCompassEntries().forEach(c => addActivity(c.timestamp, 'compass', c));
+    (sm.getTherapyReflections?.() || []).forEach(r => addActivity(r.createdAt || r.timestamp, 'therapy', r));
+    ((sm.getProfile?.() || {}).progressLog || []).forEach(p => addActivity(p.timestamp, 'progress', p));
+
+    const firstDayOfMonth = new Date(year, month, 1);
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const startOffset = (firstDayOfMonth.getDay() + 6) % 7;
+    const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+
+    const monthTagCounts = new Map();
+    checkins.filter(c => String(c.date || '').startsWith(monthPrefix)).forEach(c => {
+      (c.tags || []).forEach(tag => {
+        const label = climate.getTagLabel(tag, isEn);
+        monthTagCounts.set(label, (monthTagCounts.get(label) || 0) + 1);
+      });
+    });
+    const topMonthTags = Array.from(monthTagCounts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+
+    const noteMarkerIcon = `<svg class="cal-day-marker-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`;
+    const activityMarkerIcon = `<svg class="cal-day-marker-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+
+    const cellsHtml = [];
+    for (let i = 0; i < startOffset; i++) {
+      cellsHtml.push('<div class="cal-cell cal-cell-empty" aria-hidden="true"></div>');
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateKey = `${monthPrefix}${String(d).padStart(2, '0')}`;
+      const dayCheckins = (checkinsByDate.get(dateKey) || []).slice().sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+      const dayActs = activityByDate.get(dateKey) || [];
+      const singleCheckin = dayCheckins.length === 1 ? dayCheckins[0] : null;
+      const hasNote = dayCheckins.some(c => String(c.note || '').trim().length > 0)
+        || dayActs.some(a => a.type === 'therapy');
+      const hasPracticeActivity = dayActs.some(a => a.type !== 'therapy');
+      const isSelected = this.selectedCalendarDate === dateKey;
+      const isToday = dateKey === todayKey;
+
+      const multiDotsHtml = dayCheckins.length > 1
+        ? dayCheckins.slice(-5).map(c =>
+            `<span class="climate-tone-dot" data-tone="${c.tone}" title="${climate.getToneLabel(c.tone, isEn)}"></span>`
+          ).join('')
+        : '';
+
+      const indicatorsHtml = (singleCheckin || multiDotsHtml || hasNote || hasPracticeActivity)
+        ? `
+          <span class="cal-day-indicators">
+            ${singleCheckin ? `<span class="cal-day-climate-icon" data-tone="${singleCheckin.tone}" aria-hidden="true">${climate.getToneIcon(singleCheckin.tone, 16)}</span>` : ''}
+            ${multiDotsHtml}
+            ${hasNote ? `<span class="cal-marker-badge" title="${isEn ? 'Has note' : 'Tiene nota'}">${noteMarkerIcon}</span>` : ''}
+            ${hasPracticeActivity ? `<span class="cal-marker-badge" title="${isEn ? 'Khōra activity' : 'Actividad en Khōra'}">${activityMarkerIcon}</span>` : ''}
+          </span>
+        `
+        : '';
+
+      cellsHtml.push(`
+        <button type="button" class="cal-cell ${isSelected ? 'is-selected' : ''} ${isToday ? 'is-today' : ''} ${dayCheckins.length > 0 ? 'has-checkin' : ''}" ${singleCheckin ? `data-cal-tone="${singleCheckin.tone}"` : ''} data-cal-date="${dateKey}" title="${dateKey}" aria-label="${dateKey}">
+          <span class="cal-day-num">${d}</span>
+          ${indicatorsHtml}
+        </button>
+      `);
+    }
+
+    const selDate = this.selectedCalendarDate;
+    const selCheckins = (checkinsByDate.get(selDate) || []).slice().sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+    const selActivities = activityByDate.get(selDate) || [];
+    const selDateObj = new Date(`${selDate}T12:00:00`);
+    const selDateFormatted = Number.isNaN(selDateObj.getTime())
+      ? selDate
+      : selDateObj.toLocaleDateString(isEn ? 'en-US' : 'es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+
+    const trashIcon = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
+
+    const selCheckinsHtml = selCheckins.length > 0
+      ? selCheckins.map(c => {
+          const timeStr = c.timestamp
+            ? new Date(c.timestamp).toLocaleTimeString(isEn ? 'en-US' : 'es-ES', { hour: '2-digit', minute: '2-digit' })
+            : '';
+          const stanceLabel = c.actStance ? climate.getStanceLabel(c.actStance, isEn) : '';
+          const tagsHtml = (c.tags || []).map(tag => `<span class="climate-tag-pill">${this.escapeHtml(climate.getTagLabel(tag, isEn))}</span>`).join('');
+          return `
+            <div class="cal-entry-card">
+              <div class="cal-entry-top">
+                <div class="cal-entry-tone">
+                  <span class="climate-tone-icon climate-tone-icon-sm" data-tone="${c.tone}" aria-hidden="true">${climate.getToneIcon(c.tone, 15)}</span>
+                  <strong>${climate.getToneLabel(c.tone, isEn)}</strong>
+                  ${timeStr ? `<span class="cal-entry-time">${timeStr}</span>` : ''}
+                  ${c.isExample ? `<span class="badge badge-example">${isEn ? 'Example' : 'Ejemplo'}</span>` : ''}
+                </div>
+                <div class="cal-entry-actions">
+                  <button type="button" class="btn-link-subtle" data-edit-checkin="${c.id}">${isEn ? 'Edit' : 'Editar'}</button>
+                  <button type="button" class="cal-entry-delete-btn" data-delete-checkin="${c.id}" title="${isEn ? 'Delete' : 'Eliminar'}" aria-label="${isEn ? 'Delete' : 'Eliminar'}">${trashIcon}</button>
+                </div>
+              </div>
+              ${tagsHtml ? `<div class="cal-entry-tags">${tagsHtml}</div>` : ''}
+              ${stanceLabel ? `<div class="cal-entry-stance">${isEn ? 'Stance:' : 'Postura:'} <span>${this.escapeHtml(stanceLabel)}</span></div>` : ''}
+              ${c.note ? `<p class="cal-entry-note">${this.escapeHtml(c.note)}</p>` : ''}
+            </div>
+          `;
+        }).join('')
+      : `<p class="cal-empty-day">${isEn ? 'No emotional climate entries on this day. Empty days are completely fine.' : 'Sin registros de clima emocional este día. Los días en blanco también forman parte.'}</p>`;
+
+    const selActivitiesHtml = selActivities.length > 0 ? `
+      <div class="cal-day-activities">
+        <div class="cal-sublabel">${isEn ? 'Other Khōra moments this day' : 'Otros momentos en Khōra ese día'}</div>
+        <ul class="cal-activity-list">
+          ${selActivities.map(({ type, item }) => {
+            const viewLabel = isEn ? 'Open →' : 'Ver →';
+            if (type === 'act') {
+              const em = this.escapeHtml(item.emotion || (isEn ? 'Emotion' : 'Emoción'));
+              return `<li class="cal-activity-row"><span><strong>${isEn ? 'ACT Space:' : 'Espacio ACT:'}</strong> ${em}</span><button type="button" class="btn-link-subtle" data-cal-nav="history" data-cal-filter="act_crisis">${viewLabel}</button></li>`;
+            }
+            if (type === 'pf') {
+              const ctx = this.escapeHtml(item.context || 'General');
+              return `<li class="cal-activity-row"><span><strong>${isEn ? 'False Peace:' : 'Paz Falsa:'}</strong> ${ctx}</span><button type="button" class="btn-link-subtle" data-cal-nav="history" data-cal-filter="paz_falsa">${viewLabel}</button></li>`;
+            }
+            if (type === 'compass') {
+              const step = this.escapeHtml(item.chosenStep || item.dilemma || '');
+              return `<li class="cal-activity-row"><span><strong>${isEn ? 'Values Compass:' : 'Brújula de Valores:'}</strong> ${step}</span><button type="button" class="btn-link-subtle" data-cal-nav="values">${viewLabel}</button></li>`;
+            }
+            if (type === 'therapy') {
+              const raw = String(item.text || '').trim();
+              const snippet = raw.length > 90 ? `${raw.slice(0, 90)}…` : raw;
+              return `<li class="cal-activity-row"><span><strong>${isEn ? 'Therapy Notebook:' : 'Cuaderno de Terapia:'}</strong> ${this.escapeHtml(snippet)}</span><button type="button" class="btn-link-subtle" data-cal-nav="therapy">${viewLabel}</button></li>`;
+            }
+            const label = this.escapeHtml(item.label || item.text || '');
+            return `<li class="cal-activity-row"><span><strong>${isEn ? 'Activity:' : 'Actividad:'}</strong> ${label}</span></li>`;
+          }).join('')}
+        </ul>
+      </div>
+    ` : '';
+
+    return `
+      <div class="cal-layout">
+        <div class="card">
+          <div class="cal-month-bar">
+            <button type="button" class="btn-icon" id="btn-cal-prev-month" aria-label="${isEn ? 'Previous month' : 'Mes anterior'}">‹</button>
+            <strong class="cal-month-title">${monthTitle}</strong>
+            <button type="button" class="btn-icon" id="btn-cal-next-month" aria-label="${isEn ? 'Next month' : 'Mes siguiente'}">›</button>
+          </div>
+
+          <div class="cal-weekdays">
+            ${weekdays.map(w => `<span>${w}</span>`).join('')}
+          </div>
+          <div class="cal-grid">
+            ${cellsHtml.join('')}
+          </div>
+
+          <div class="cal-legend">
+            ${climate.TONES.map(t => `
+              <span class="cal-legend-item">
+                <span class="climate-tone-dot" data-tone="${t.id}" aria-hidden="true"></span>
+                <span>${isEn ? t.labelEn : t.labelEs}</span>
+              </span>
+            `).join('')}
+            <span class="cal-legend-item">
+              <span class="cal-marker-badge" aria-hidden="true">${noteMarkerIcon}</span>
+              <span>${isEn ? 'Note' : 'Nota'}</span>
+            </span>
+            <span class="cal-legend-item">
+              <span class="cal-marker-badge" aria-hidden="true">${activityMarkerIcon}</span>
+              <span>${isEn ? 'Khōra activity' : 'Actividad'}</span>
+            </span>
+          </div>
+
+          ${topMonthTags.length > 0 ? `
+            <div class="cal-month-tags">
+              <span class="cal-sublabel" style="margin: 0;">${isEn ? 'Most frequent this month:' : 'Etiquetas más frecuentes este mes:'}</span>
+              ${topMonthTags.map(([label, count]) => `<span class="climate-tag-pill">${this.escapeHtml(label)} · ${count}</span>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="card cal-detail-card">
+          <div class="card-header flex-between" style="flex-wrap: wrap; gap: 8px;">
+            <h4 class="card-title" style="margin: 0; text-transform: capitalize;">${this.escapeHtml(selDateFormatted)}</h4>
+            <button type="button" class="btn-secondary" id="btn-cal-add-selected" style="font-size: 0.82rem; padding: 6px 12px;">+ ${isEn ? 'Add moment' : 'Añadir momento'}</button>
+          </div>
+          <div class="cal-entries-list">
+            ${selCheckinsHtml}
+          </div>
+          ${selActivitiesHtml}
+        </div>
+      </div>
+    `;
   }
 
   renderGraficosTab(latestHex) {
@@ -1136,6 +1337,35 @@ class InsightApp {
       lines.push(`- No hay reflexiones marcadas como pendientes en este momento.`);
     }
 
+    const cutoff14 = Date.now() - (14 * 24 * 60 * 60 * 1000);
+    const recentCheckins = (window.stateManager.getEmotionalCheckins?.() || []).filter(c => (c.timestamp || 0) >= cutoff14);
+    lines.push(``, `6. CLIMA EMOCIONAL RECIENTE (ÚLTIMOS 14 DÍAS)`);
+    if (recentCheckins.length > 0 && window.KhoraClimate) {
+      const toneCounts = new Map();
+      const tagCounts = new Map();
+      const stanceCounts = new Map();
+      recentCheckins.forEach(c => {
+        const toneLabel = window.KhoraClimate.getToneLabel(c.tone, false);
+        toneCounts.set(toneLabel, (toneCounts.get(toneLabel) || 0) + 1);
+        (c.tags || []).forEach(t => {
+          tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
+        });
+        if (c.actStance) {
+          const stLabel = window.KhoraClimate.getStanceLabel(c.actStance, false);
+          stanceCounts.set(stLabel, (stanceCounts.get(stLabel) || 0) + 1);
+        }
+      });
+      const tonesStr = Array.from(toneCounts.entries()).map(([k, v]) => `${k} (${v})`).join(', ');
+      const topTagsStr = Array.from(tagCounts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} (${v})`).join(', ');
+      const stancesStr = Array.from(stanceCounts.entries()).map(([k, v]) => `${k} (${v})`).join(', ');
+      lines.push(`- Registros en los últimos 14 días: ${recentCheckins.length}`);
+      lines.push(`- Tonos observados: ${tonesStr}`);
+      if (topTagsStr) lines.push(`- Etiquetas más repetidas: ${topTagsStr}`);
+      if (stancesStr) lines.push(`- Postura ACT predominante: ${stancesStr}`);
+    } else {
+      lines.push(`- Sin registros de clima emocional en los últimos 14 días.`);
+    }
+
     const briefText = lines.join('\n');
 
     modalBody.innerHTML = `
@@ -1202,6 +1432,80 @@ class InsightApp {
         this.activeInsightTab = btn.dataset.insightTab;
         this.render();
         this.bindEvents();
+      });
+    });
+
+    document.getElementById('btn-cal-prev-month')?.addEventListener('click', () => {
+      if (this.calendarMonth === 0) {
+        this.calendarMonth = 11;
+        this.calendarYear -= 1;
+      } else {
+        this.calendarMonth -= 1;
+      }
+      this.render();
+      this.bindEvents();
+    });
+
+    document.getElementById('btn-cal-next-month')?.addEventListener('click', () => {
+      if (this.calendarMonth === 11) {
+        this.calendarMonth = 0;
+        this.calendarYear += 1;
+      } else {
+        this.calendarMonth += 1;
+      }
+      this.render();
+      this.bindEvents();
+    });
+
+    document.querySelectorAll('[data-cal-date]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this.selectedCalendarDate = btn.dataset.calDate;
+        this.render();
+        this.bindEvents();
+      });
+    });
+
+    document.getElementById('btn-cal-add-selected')?.addEventListener('click', () => {
+      window.app?.openEmotionalCheckinFlow({
+        date: this.selectedCalendarDate,
+        onSaved: () => {
+          this.render();
+          this.bindEvents();
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-edit-checkin]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.editCheckin;
+        const entry = window.stateManager.getEmotionalCheckins().find(c => c.id === id);
+        if (!entry) return;
+        window.app?.openEmotionalCheckinFlow({
+          entry,
+          onSaved: () => {
+            this.render();
+            this.bindEvents();
+          }
+        });
+      });
+    });
+
+    document.querySelectorAll('[data-delete-checkin]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.deleteCheckin;
+        if (!id) return;
+        window.stateManager.deleteEmotionalCheckin(id);
+        this.render();
+        this.bindEvents();
+      });
+    });
+
+    document.querySelectorAll('[data-cal-nav]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.calNav;
+        const filter = btn.dataset.calFilter;
+        if (filter) this.filterType = filter;
+        if (target) window.app?.navigate(target);
       });
     });
 

@@ -102,10 +102,14 @@ test.describe('Khōra Mobile UI & Swipe Regression', () => {
     // Step 1 has disabled Atrás button
     await expect(page.locator('#false-peace-view .act-typeform-footer .btn-secondary')).toBeDisabled();
 
-    // Swipe left to advance from step 1 -> step 2
+    // Swipe left to advance from step 1 -> step 2 and ensure footer stays anchored at bottom
+    const viewportH = page.viewportSize().height;
     await swipeHorizontal(page, { startX: 330, endX: 100 });
     await expect(page.locator('#false-peace-view .act-progress-track')).toHaveAttribute('aria-valuenow', '2');
-    await page.waitForTimeout(480);
+    await page.waitForTimeout(50);
+    const pfFooterDuring = await page.locator('#false-peace-view .act-typeform-footer').boundingBox();
+    expect(pfFooterDuring.y).toBeGreaterThan(viewportH - 110);
+    await page.waitForTimeout(430);
 
     // Open mobile step dropdown, jump to step 4, then close on outside click
     const trigger = page.locator('#false-peace-view .act-typeform-step-trigger');
@@ -174,6 +178,56 @@ test.describe('Khōra Mobile UI & Swipe Regression', () => {
     await page.waitForTimeout(400);
     const isOpenNow = await details.evaluate(el => el.open);
     expect(isOpenNow).toBe(!wasOpen);
+  });
+
+  test('emotional climate flow supports swipe transitions, saves, and opens Calendario Emocional on first click', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#btn-home-climate-add').click();
+
+    await expect(page.locator('body')).toHaveClass(/flow-immersive/);
+    await expect(page.locator('#home-view .act-progress-track')).toHaveAttribute('aria-valuenow', '1');
+
+    // Verify mobile dock height, left/right button alignment, and bottom anchoring
+    const viewportH = page.viewportSize().height;
+    const footerBoxBefore = await page.locator('#home-view .act-typeform-footer').boundingBox();
+    const prevBox = await page.locator('#btn-climate-prev').boundingBox();
+    const nextBox = await page.locator('#btn-climate-next').boundingBox();
+    expect(footerBoxBefore.height).toBeLessThanOrEqual(80);
+    expect(footerBoxBefore.y).toBeGreaterThan(viewportH - 110);
+    expect(nextBox.x).toBeGreaterThan(prevBox.x + 150);
+
+    // Select Cargado and swipe left to Step 2; footer stays at bottom and leaving step animates out
+    await page.locator('#home-view [data-flow-tone="2"]').click();
+    await swipeHorizontal(page, { startX: 330, endX: 100 });
+    await expect(page.locator('#home-view .act-progress-track')).toHaveAttribute('aria-valuenow', '2');
+    await expect(page.locator('#home-view .act-typeform-leaving')).toHaveCount(1);
+    await page.waitForTimeout(50);
+    const footerBoxDuring = await page.locator('#home-view .act-typeform-footer').boundingBox();
+    expect(footerBoxDuring.y).toBeGreaterThan(viewportH - 110);
+    await page.waitForTimeout(430);
+
+    // Add own word and swipe left to Step 3
+    await page.locator('#climate-custom-tag-input').fill('saturacion');
+    await page.locator('#btn-add-custom-tag').click();
+    await swipeHorizontal(page, { startX: 330, endX: 100 });
+    await expect(page.locator('#home-view .act-progress-track')).toHaveAttribute('aria-valuenow', '3');
+    await page.waitForTimeout(480);
+
+    // Save returns to Home without displaying today's tone on the button
+    await page.locator('#btn-save-climate-checkin').click();
+    await expect(page.locator('body')).not.toHaveClass(/flow-immersive/);
+    await expect(page.locator('#btn-home-climate-add')).toContainText(/Quiero apuntar cómo me siento|I want to note how I feel/);
+
+    // Open Evolución -> Calendario Emocional on first click
+    await page.locator('.app-nav [data-nav-group="insight"]').click();
+    await page.locator('.context-subnav [data-subnav-view="calendar"]').click();
+    await expect(page.locator('#insight-view')).toHaveClass(/active/);
+    await expect(page.locator('.cal-grid')).toBeVisible();
+    await expect(page.locator('.cal-entry-card')).toHaveCount(1);
+
+    // Delete entry via trash icon
+    await page.locator('[data-delete-checkin]').first().click();
+    await expect(page.locator('.cal-entry-card')).toHaveCount(0);
   });
 });
 

@@ -33,7 +33,8 @@ const ARRAY_KEYS = [
   'hexaflex',
   'deconstruct',
   'pivots',
-  'therapyNotes'
+  'therapyNotes',
+  'emotionalCheckins'
 ];
 
 const SINGLETON_KEYS = [

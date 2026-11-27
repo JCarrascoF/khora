@@ -925,9 +925,13 @@ class PerfilApp {
     const container = document.getElementById('profile-view');
     if (!container) return;
 
-    window.app?.setFlowImmersive?.(true, () => {
-      this.render();
-      this.bindEvents();
+    const isEn = window.i18n?.getLang?.() === 'en';
+    window.app?.setFlowImmersive?.(true, {
+      label: isEn ? 'Values' : 'Mis Valores',
+      onExit: () => {
+        this.render();
+        this.bindEvents();
+      }
     });
 
     container.innerHTML = window.KhoraUI.renderTypeformShell({
@@ -1336,7 +1340,11 @@ class PerfilApp {
         this.bindEvents();
       };
 
-      window.app?.setFlowImmersive?.(true, closeModal);
+      const isEn = window.i18n?.getLang?.() === 'en';
+      window.app?.setFlowImmersive?.(true, {
+        label: isEn ? 'ACT Bus Passenger' : 'Pasajero del Autobús',
+        onExit: closeModal
+      });
 
       container.innerHTML = window.KhoraUI.renderTypeformShell({
         currentStep: pasStep,
