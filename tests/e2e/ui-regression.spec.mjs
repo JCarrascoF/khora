@@ -253,4 +253,38 @@ test.describe('Khōra Desktop UI Regression', () => {
     await pills.nth(2).click();
     await expect(page.locator('#compass-view .act-progress-track')).toHaveAttribute('aria-valuenow', '3');
   });
+
+  test('desktop emotional climate flow saves, shows entry in calendar, and records a progress note', async ({ page }) => {
+    await page.goto('/');
+
+    // Open the emotional climate flow from Home
+    await page.locator('#btn-home-climate-add').click();
+    await expect(page.locator('body')).toHaveClass(/flow-immersive/);
+
+    // Step 1: select a tone and advance via Next button
+    await page.locator('#home-view [data-flow-tone="2"]').click();
+    await page.locator('#btn-climate-next').click();
+    await expect(page.locator('#home-view .act-progress-track')).toHaveAttribute('aria-valuenow', '2');
+
+    // Step 2: add an own word and advance
+    await page.locator('#climate-custom-tag-input').fill('saturacion');
+    await page.locator('#btn-add-custom-tag').click();
+    await page.locator('#btn-climate-next').click();
+    await expect(page.locator('#home-view .act-progress-track')).toHaveAttribute('aria-valuenow', '3');
+
+    // Step 3: write a note and save (returns to Home)
+    await page.locator('#climate-note-input').fill('Notas de prueba escritorio');
+    await page.locator('#btn-save-climate-checkin').click();
+    await expect(page.locator('body')).not.toHaveClass(/flow-immersive/);
+
+    // Evolución -> Calendario Emocional shows the entry on first click
+    await page.locator('.app-nav [data-nav-group="insight"]').click();
+    await page.locator('.context-subnav [data-subnav-view="calendar"]').click();
+    await expect(page.locator('#insight-view')).toHaveClass(/active/);
+    await expect(page.locator('.cal-grid')).toBeVisible();
+    await expect(page.locator('.cal-entry-card')).toHaveCount(1);
+
+    // The saved note is mirrored into the activity timeline on the selected day
+    await expect(page.locator('.cal-activity-list')).toContainText('Notas de prueba escritorio');
+  });
 });

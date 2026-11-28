@@ -1995,6 +1995,11 @@ class StateManager {
         };
         list[idx] = updated;
         this.persistKey(STORAGE_KEYS.EMOTIONAL_CHECKINS, list);
+        if (cleanNote) {
+          const p = this.getProfile();
+          p.progressLog.unshift({ date: Date.now(), type: 'climate_note', note: `Nota de clima: "${cleanNote}"` });
+          this.saveProfile(p);
+        }
         this.notify('emotional_checkin_saved', updated);
         return updated;
       }
@@ -2012,6 +2017,11 @@ class StateManager {
     };
     list.unshift(entry);
     this.persistKey(STORAGE_KEYS.EMOTIONAL_CHECKINS, list);
+    if (cleanNote) {
+      const p = this.getProfile();
+      p.progressLog.unshift({ date: Date.now(), type: 'climate_note', note: `Nota de clima: "${cleanNote}"` });
+      this.saveProfile(p);
+    }
     this.notify('emotional_checkin_saved', entry);
     return entry;
   }
