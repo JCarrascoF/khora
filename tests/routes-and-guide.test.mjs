@@ -139,7 +139,9 @@ test('AppController resolves English routes and backward-compatible Spanish alia
     ['insight-terapia', 'therapy'],
     ['insight-historial', 'history'],
     ['insight-graficos', 'charts'],
-    ['insight-actividad', 'activity']
+    ['insight-actividad', 'calendar'],
+    ['activity', 'calendar'],
+    ['insight-calendario', 'calendar']
   ];
 
   for (const [legacy, canonical] of aliasPairs) {

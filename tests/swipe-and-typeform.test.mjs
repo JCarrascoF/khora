@@ -292,11 +292,16 @@ test('KhoraUI.prepareTypeformTransition and animateTypeformTransition handle tap
   assert.equal(stage.classList.contains('swipe-from-right'), true);
   assert.equal(titleBtn.classList.contains('step-label-next'), true);
 
-  // Swipe commit transition: sets --swipe-start-x and skips leaving snapshot
+  // Swipe commit transition: sets --swipe-start-x and keeps leaving snapshot from leaveX
   stage.classList.remove('swipe-from-right');
-  KhoraUI.setPendingSwipeCommit({ offset: 120, opacity: 0.45 });
+  stage.children = stage.children.filter(c => !c.classList.contains('act-typeform-leaving'));
+  KhoraUI.setPendingSwipeCommit({ offset: 120, opacity: 0.45, leaveX: 84, leaveOpacity: 0.8 });
   KhoraUI.prepareTypeformTransition('act-space-view');
   KhoraUI.animateTypeformTransition('act-space-view', 2, 1, 7);
+  const swipeLeaving = stage.children.find(c => c.classList.contains('act-typeform-leaving'));
+  assert.ok(swipeLeaving, 'should keep leaving snapshot on swipe commit');
+  assert.equal(swipeLeaving.style.getPropertyValue('--swipe-leave-start-x'), '84px');
+  assert.equal(swipeLeaving.style.getPropertyValue('--swipe-leave-start-opacity'), '0.8');
   assert.equal(stage.classList.contains('swipe-from-left'), true);
   assert.equal(titleBtn.classList.contains('step-label-prev'), true);
   assert.equal(stage.style.getPropertyValue('--swipe-start-x'), '120px');

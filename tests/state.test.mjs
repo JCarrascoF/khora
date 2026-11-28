@@ -112,7 +112,8 @@ test('seedDemoData populates every section of the app after clearAllData', () =>
   assert.ok(profile.busPassengers.every(p => Array.isArray(p.affectedValues) && p.affectedValues.length > 0));
 
   assert.equal(profile.progressLog.length, 4);
-  assert.equal(sm.countExampleItems(), 30);
+  assert.equal(sm.getEmotionalCheckins().length, 4);
+  assert.equal(sm.countExampleItems(), 34);
 });
 
 test('seedDemoData is non-destructive, idempotent, and clearExampleData preserves user items', () => {
@@ -178,9 +179,9 @@ test('seedDemoData is non-destructive, idempotent, and clearExampleData preserve
   assert.equal(sm.getAnchors()[0].text, 'Anclaje propio');
   assert.ok(sm.getPillFavorites().includes('pill_3'));
 
-  // clearExampleData removes all 30 demo items while leaving every user item & 5 DEFAULT_ANCHORS intact
+  // clearExampleData removes all 34 demo items while leaving every user item & 5 DEFAULT_ANCHORS intact
   const removed = sm.clearExampleData();
-  assert.equal(removed, 30);
+  assert.equal(removed, 34);
   assert.equal(sm.countExampleItems(), 0);
 
   assert.equal(sm.getPazFalsaEntries().length, 1);

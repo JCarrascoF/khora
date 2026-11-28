@@ -16,6 +16,7 @@ const STORAGE_KEYS = {
   PIVOTS: 'act_pivot_entries',
   PROFILE: 'act_user_profile',
   THERAPY_NOTES: 'act_therapy_reflections',
+  EMOTIONAL_CHECKINS: 'act_emotional_checkins',
   STORAGE_MODE: 'act_storage_mode',
   VAULT_META: 'act_privacy_vault_meta',
   BIOMETRIC_LOCAL: 'act_biometric_local_wrap',
@@ -37,7 +38,8 @@ const SERVER_ARRAY_KEYS = new Set([
   'hexaflex',
   'deconstruct',
   'pivots',
-  'therapyNotes'
+  'therapyNotes',
+  'emotionalCheckins'
 ]);
 
 const SERVER_KEY_MAP = {
@@ -53,6 +55,7 @@ const SERVER_KEY_MAP = {
   [STORAGE_KEYS.PIVOTS]: 'pivots',
   [STORAGE_KEYS.PROFILE]: 'profile',
   [STORAGE_KEYS.THERAPY_NOTES]: 'therapyNotes',
+  [STORAGE_KEYS.EMOTIONAL_CHECKINS]: 'emotionalCheckins',
   [STORAGE_KEYS.VAULT_META]: 'vaultMeta'
 };
 
@@ -68,7 +71,8 @@ const DATA_STORAGE_KEYS = [
   STORAGE_KEYS.DECONSTRUCT,
   STORAGE_KEYS.PIVOTS,
   STORAGE_KEYS.PROFILE,
-  STORAGE_KEYS.THERAPY_NOTES
+  STORAGE_KEYS.THERAPY_NOTES,
+  STORAGE_KEYS.EMOTIONAL_CHECKINS
 ];
 
 const DEFAULT_ANCHORS = [
@@ -910,7 +914,8 @@ class StateManager {
       deconstruct: this.getDeconstructedStatements(),
       pivots: this.getPivots(),
       profile: this.getProfile(),
-      therapyNotes: this.getTherapyReflections()
+      therapyNotes: this.getTherapyReflections(),
+      emotionalCheckins: this.getEmotionalCheckins()
     };
   }
 
@@ -1468,7 +1473,8 @@ class StateManager {
       this.getHexaflexHistory(),
       this.getDeconstructedStatements(),
       this.getPivots(),
-      this.getTherapyReflections()
+      this.getTherapyReflections(),
+      this.getEmotionalCheckins()
     ];
     return lists.reduce((acc, arr) => acc + arr.filter(item => this.isExampleItem(item)).length, 0);
   }
@@ -1497,6 +1503,7 @@ class StateManager {
     this.persistKey(STORAGE_KEYS.DECONSTRUCT, this.getDeconstructedStatements().filter(x => !this.isExampleItem(x)), false);
     this.persistKey(STORAGE_KEYS.PIVOTS, this.getPivots().filter(x => !this.isExampleItem(x)), false);
     this.persistKey(STORAGE_KEYS.THERAPY_NOTES, this.getTherapyReflections().filter(x => !this.isExampleItem(x)), false);
+    this.persistKey(STORAGE_KEYS.EMOTIONAL_CHECKINS, this.getEmotionalCheckins().filter(x => !this.isExampleItem(x)), false);
 
     this.pushFullStateToServer();
     this.notify('examples_cleared', removedCount);
@@ -1944,6 +1951,89 @@ class StateManager {
     this.notify('therapy_reflection_updated', { id });
   }
 
+  formatLocalDateKey(ts = Date.now()) {
+    const d = new Date(ts);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  getEmotionalCheckins() {
+    const list = this.getStoreItem(STORAGE_KEYS.EMOTIONAL_CHECKINS, []);
+    if (!Array.isArray(list)) return [];
+    return list.slice().sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+  }
+
+  saveEmotionalCheckin({ id = null, date = null, timestamp = null, tone = 3, tags = [], actStance = null, note = '', isExample = false }) {
+    if (this.isVaultLocked()) return null;
+    const list = this.getEmotionalCheckins();
+    const cleanTone = Math.min(5, Math.max(1, Number(tone) || 3));
+    const cleanTags = Array.from(new Set(
+      (Array.isArray(tags) ? tags : [])
+        .map(t => String(t || '').trim())
+        .filter(Boolean)
+    )).slice(0, 8);
+    const knownStances = (window.KhoraClimate?.STANCES || []).map(s => s.id);
+    const cleanStance = knownStances.includes(actStance) ? actStance : null;
+    const cleanNote = String(note || '').trim();
+    const nowTs = Number(timestamp) || Date.now();
+    const cleanDate = (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) ? date : this.formatLocalDateKey(nowTs);
+
+    if (id) {
+      const idx = list.findIndex(item => item.id === id);
+      if (idx !== -1) {
+        const updated = {
+          ...list[idx],
+          date: cleanDate,
+          tone: cleanTone,
+          tags: cleanTags,
+          actStance: cleanStance,
+          note: cleanNote,
+          isExample: false,
+          updatedAt: Date.now()
+        };
+        list[idx] = updated;
+        this.persistKey(STORAGE_KEYS.EMOTIONAL_CHECKINS, list);
+        if (cleanNote) {
+          const p = this.getProfile();
+          p.progressLog.unshift({ date: Date.now(), type: 'climate_note', note: `Nota de clima: "${cleanNote}"` });
+          this.saveProfile(p);
+        }
+        this.notify('emotional_checkin_saved', updated);
+        return updated;
+      }
+    }
+
+    const entry = {
+      id: 'chk_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+      date: cleanDate,
+      timestamp: nowTs,
+      tone: cleanTone,
+      tags: cleanTags,
+      actStance: cleanStance,
+      note: cleanNote,
+      isExample: Boolean(isExample)
+    };
+    list.unshift(entry);
+    this.persistKey(STORAGE_KEYS.EMOTIONAL_CHECKINS, list);
+    if (cleanNote) {
+      const p = this.getProfile();
+      p.progressLog.unshift({ date: Date.now(), type: 'climate_note', note: `Nota de clima: "${cleanNote}"` });
+      this.saveProfile(p);
+    }
+    this.notify('emotional_checkin_saved', entry);
+    return entry;
+  }
+
+  deleteEmotionalCheckin(id) {
+    if (this.isVaultLocked()) return false;
+    const list = this.getEmotionalCheckins().filter(item => item.id !== id);
+    this.persistKey(STORAGE_KEYS.EMOTIONAL_CHECKINS, list);
+    this.notify('emotional_checkin_deleted', { id });
+    return true;
+  }
+
   addChallenge(challenge) {
     const p = this.getProfile();
     const newCh = {
@@ -2110,7 +2200,8 @@ class StateManager {
       anchors: this.getAnchors(),
       settings: this.getSettings(),
       profile: this.getProfile(),
-      therapyNotes: this.getTherapyReflections()
+      therapyNotes: this.getTherapyReflections(),
+      emotionalCheckins: this.getEmotionalCheckins()
     }, null, 2);
   }
 
@@ -2135,6 +2226,9 @@ class StateManager {
       }
       if (Array.isArray(data.therapyNotes)) {
         this.persistKey(STORAGE_KEYS.THERAPY_NOTES, data.therapyNotes, false);
+      }
+      if (Array.isArray(data.emotionalCheckins)) {
+        this.persistKey(STORAGE_KEYS.EMOTIONAL_CHECKINS, data.emotionalCheckins, false);
       }
       this.pushFullStateToServer();
       this.notify('data_imported', null);
@@ -2165,6 +2259,7 @@ class StateManager {
       progressLog: []
     }, false);
     this.persistKey(STORAGE_KEYS.THERAPY_NOTES, [], false);
+    this.persistKey(STORAGE_KEYS.EMOTIONAL_CHECKINS, [], false);
     this.pushFullStateToServer();
     this.notify('data_cleared', null);
   }
@@ -2658,7 +2753,51 @@ class StateManager {
     this.persistKey(STORAGE_KEYS.HEXAFLEX, mergeWithUserItems(this.getHexaflexHistory(), sampleHexaflex), false);
     this.persistKey(STORAGE_KEYS.DECONSTRUCT, mergeWithUserItems(this.getDeconstructedStatements(), sampleDeconstructed), false);
     this.persistKey(STORAGE_KEYS.PIVOTS, mergeWithUserItems(this.getPivots(), samplePivots), false);
+    const sampleEmotionalCheckins = [
+      {
+        id: 'chk_seed_1',
+        isExample: true,
+        date: this.formatLocalDateKey(now - (1 * day)),
+        timestamp: now - (1 * day) - (2 * 60 * 60 * 1000),
+        tone: 2,
+        tags: ['Revoltijo', 'Saturación', 'Trabajo'],
+        actStance: 'making_room',
+        note: 'Mucha mezcla en la cabeza al terminar la jornada, pero le hice hueco sin intentar arreglarlo a la fuerza.'
+      },
+      {
+        id: 'chk_seed_2',
+        isExample: true,
+        date: this.formatLocalDateKey(now - (1 * day)),
+        timestamp: now - (1 * day),
+        tone: 4,
+        tags: ['Alivio', 'Calma'],
+        actStance: 'values_step',
+        note: 'Después de dar un paseo sin móvil bajó el ruido.'
+      },
+      {
+        id: 'chk_seed_3',
+        isExample: true,
+        date: this.formatLocalDateKey(now - (3 * day)),
+        timestamp: now - (3 * day),
+        tone: 3,
+        tags: ['Niebla mental', 'Agotamiento'],
+        actStance: 'fighting',
+        note: 'Intenté convencerme de que no debería estar cansado.'
+      },
+      {
+        id: 'chk_seed_4',
+        isExample: true,
+        date: this.formatLocalDateKey(now - (5 * day)),
+        timestamp: now - (5 * day),
+        tone: 5,
+        tags: ['Calma', 'Gratitud', 'Pareja'],
+        actStance: 'values_step',
+        note: 'Conversación honesta con calma.'
+      }
+    ];
+
     this.persistKey(STORAGE_KEYS.THERAPY_NOTES, mergeWithUserItems(this.getTherapyReflections(), sampleTherapyReflections), false);
+    this.persistKey(STORAGE_KEYS.EMOTIONAL_CHECKINS, mergeWithUserItems(this.getEmotionalCheckins(), sampleEmotionalCheckins), false);
 
     this.pushFullStateToServer();
     if (typeof window !== 'undefined' && window.i18n?.isEn?.()) {

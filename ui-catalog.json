@@ -14,10 +14,27 @@
     "methods": {
       "renderHeader": "renderHeader({ title, currentStep, totalSteps, helpTopic, badgeStyle }) -> HTML canónico de cabecera con botón de ayuda (?) y badge de paso.",
       "renderStepper": "renderStepper({ currentStep, totalSteps, steps, variant: 'nodes'|'pills'|'text'|'hairline' }) -> Stepper de avance unificado.",
+      "renderTypeformShell": "renderTypeformShell({ currentStep, totalSteps, steps, navAriaLabel, backId, backLabel, bodyId, stepHtml, footerHtml, compact }) -> Shell inmersivo paso a paso (topbar con salir, progreso, pills/dropdown, stage animado y footerHtml fuera del stage); combinar con app.setFlowImmersive(true, { onExit, label }).",
       "renderActionBar": "renderActionBar({ prevId, prevLabel, nextId, nextLabel, nextIcon, extraHtml }) -> Barra inferior de acciones (Atrás / Continuar / Guardar).",
       "renderEmptyState": "renderEmptyState({ title, description, actionHtml }) -> Tarjeta de estado vacío accesible y uniforme.",
       "renderInternalTabs": "renderInternalTabs({ tabs: [{id, label}], activeId, dataAttr }) -> Pestañas y selectores segmentados."
     }
+  },
+  "surface_contract": {
+    "modes": ["editorial (default)", "lino ([data-surface=\"lino\"])"],
+    "canonical_tokens": {
+      "surfaces": ["--bg-surface", "--bg-surface-elevated"],
+      "borders": ["--border-subtle", "--border-focus"],
+      "accents": ["--sage-500", "--sage-700", "--accent-warmth", "--accent-tension"],
+      "text": ["--text-primary", "--text-muted"]
+    },
+    "rules": [
+      "No inventar variables CSS fuera de styles.css (ej. evitar --accent-primary o --border-strong).",
+      "En modo editorial (superficie continua), las opciones y celdas deben respirar sobre el lienzo (background: transparent; border-color: transparent) y mostrar superficie/borde solo en :hover o .is-selected.",
+      "Encapsular :hover visual de tarjetas/opciones en @media (hover: hover) para evitar estados pegados en pantallas táctiles.",
+      "Cualquier nueva tarjeta o caja interactiva debe definir su estado base, :hover, .is-selected y su variante explícita en caja tonal bajo [data-surface=\"lino\"].",
+      "Los flujos guiados multipaso deben usar KhoraUI.renderTypeformShell (pasando footerHtml fuera del stage animado) + app.setFlowImmersive(true, { onExit, label }) en lugar de modales ad-hoc."
+    ]
   },
   "archetypes": {
     "hero-hub": {
@@ -225,6 +242,35 @@
       "screenshot": "screenshots/01-screens/08-insight-terapia.png"
     },
     {
+      "id": "calendar",
+      "name": "Evolución · Calendario de Clima Emocional",
+      "group": "insight",
+      "route": "#calendar",
+      "file": "public/js/subapp-insight.js",
+      "render_method": "renderCalendarioTab",
+      "parent": "therapy",
+      "trigger": "Click en icono de calendario en Inicio o en subnav 'Calendario'",
+      "archetype": "split-dashboard",
+      "characteristics": ["chip-grid", "help-trigger"],
+      "css_selectors": [".cal-layout", ".cal-grid", ".cal-cell", ".cal-detail-card", ".cal-entry-card"],
+      "lino_selectors": [".cal-cell", ".cal-entry-card"]
+    },
+    {
+      "id": "emotional-climate-flow",
+      "name": "Registro de Clima Emocional",
+      "group": "ahora",
+      "route": "#home",
+      "file": "public/js/app.js",
+      "render_method": "openEmotionalCheckinFlow",
+      "parent": "home",
+      "trigger": "Click en píldora 'Clima' en Inicio o '+ Registrar momento' / 'Editar' en Calendario",
+      "archetype": "multi-step-form",
+      "characteristics": ["stepper-pills", "progress-track", "chip-grid", "bottom-actions-bar"],
+      "css_selectors": [".act-typeform-shell", ".climate-tones-flow-list", ".climate-tone-flow-card", ".climate-support-drawer"],
+      "lino_selectors": [".climate-tone-flow-card", ".climate-support-drawer"],
+      "button_style_selectors": [".climate-tag-chip", ".climate-stance-chip"]
+    },
+    {
       "id": "history",
       "name": "Evolución · Historial en Frío",
       "group": "insight",
@@ -235,8 +281,7 @@
       "trigger": "Click en subnav 'Historial en Frío'",
       "archetype": "list-detail-feed",
       "characteristics": ["chip-grid", "help-trigger"],
-      "css_selectors": [".history-filter-bar", ".history-feed", ".history-card"],
-      "screenshot": "screenshots/01-screens/09-insight-historial.png"
+      "css_selectors": [".history-filter-bar", ".history-feed", ".history-card"]
     },
     {
       "id": "charts",
@@ -251,20 +296,6 @@
       "characteristics": ["canvas-radar", "help-trigger"],
       "css_selectors": [".graficos-tab-container", ".hexaflex-canvas-wrap", ".trends-chart-wrap"],
       "screenshot": "screenshots/01-screens/10-insight-graficos.png"
-    },
-    {
-      "id": "activity",
-      "name": "Evolución · Actividad Reciente",
-      "group": "insight",
-      "route": "#activity",
-      "file": "public/js/subapp-insight.js",
-      "render_method": "renderRecentActivitySection",
-      "parent": "therapy",
-      "trigger": "Click en subnav 'Actividad Reciente'",
-      "archetype": "list-detail-feed",
-      "characteristics": ["help-trigger"],
-      "css_selectors": [".recent-activity-container", ".activity-timeline-item"],
-      "screenshot": "screenshots/01-screens/11-insight-actividad.png"
     }
   ],
   "modals": [

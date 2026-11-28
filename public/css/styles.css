@@ -501,7 +501,8 @@ html, body {
   animation: swipeInFromLeft var(--motion-nav-duration) var(--motion-nav-ease) backwards;
 }
 
-.act-typeform-leaving {
+.act-typeform-leaving,
+.subapp-section-leaving {
   position: absolute;
   top: 0;
   left: 0;
@@ -511,22 +512,24 @@ html, body {
   z-index: 1;
 }
 
-.act-typeform-leaving.leave-to-left {
-  animation: actLeaveToLeft var(--motion-nav-duration) var(--motion-nav-ease) forwards;
+.act-typeform-leaving.leave-to-left,
+.subapp-section-leaving.leave-to-left {
+  animation: actLeaveToLeft calc(var(--motion-nav-duration) * 0.8) var(--motion-nav-ease) forwards;
 }
 
-.act-typeform-leaving.leave-to-right {
-  animation: actLeaveToRight var(--motion-nav-duration) var(--motion-nav-ease) forwards;
+.act-typeform-leaving.leave-to-right,
+.subapp-section-leaving.leave-to-right {
+  animation: actLeaveToRight calc(var(--motion-nav-duration) * 0.8) var(--motion-nav-ease) forwards;
 }
 
 @keyframes actLeaveToLeft {
-  from { opacity: 1; transform: translateX(0); }
-  to { opacity: 0; transform: translateX(-18px); }
+  from { opacity: var(--swipe-leave-start-opacity, 1); transform: translateX(var(--swipe-leave-start-x, 0px)); }
+  to { opacity: 0; transform: translateX(-100%); }
 }
 
 @keyframes actLeaveToRight {
-  from { opacity: 1; transform: translateX(0); }
-  to { opacity: 0; transform: translateX(18px); }
+  from { opacity: var(--swipe-leave-start-opacity, 1); transform: translateX(var(--swipe-leave-start-x, 0px)); }
+  to { opacity: 0; transform: translateX(100%); }
 }
 
 .act-typeform-topbar-right {
@@ -794,6 +797,8 @@ html, body {
 .act-typeform-steps-nav {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  width: 100%;
   gap: 6px;
   margin-top: 10px;
   flex-wrap: wrap;
@@ -841,6 +846,7 @@ html, body {
 
 .act-typeform-stage {
   position: relative;
+  overflow-x: clip;
 }
 
 .act-typeform-stage > :not(.act-typeform-footer):not(.swipe-skeleton):not(.swipe-step-preview):not(.act-typeform-leaving) {
@@ -1094,6 +1100,11 @@ html, body {
 .btn-secondary:hover {
   background-color: var(--bg-surface-subtle);
   border-color: var(--sage-400);
+}
+
+.btn-secondary--sm {
+  font-size: 0.82rem;
+  padding: 6px 12px;
 }
 
 .btn-group {
@@ -2924,7 +2935,7 @@ button:disabled {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 28px 24px;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--card-shadow);
   text-align: center;
 }
 
@@ -3215,7 +3226,7 @@ button:disabled {
 
 .pill-accordion-card.expanded {
   border-color: var(--sage-500);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--card-shadow);
   cursor: default;
 }
 

@@ -500,6 +500,19 @@
           ],
           note: 'Ningún dato sale de tu navegador a menos que tú copies o exportes el texto.'
         },
+        'insight-calendario': {
+          title:'Calendario de Clima Emocional',
+          time:'10 seg',
+          does: 'Registrar cómo está tu clima emocional (tono, etiquetas como revoltijo o saturación, y postura ACT) sin rachas ni obligación.',
+          brings: 'Observar patrones a lo largo del mes y cruzarlos con tus momentos en Espacio ACT o Valores.',
+          summary: 'Un registro ligero estilo diario emocional pensado desde ACT: notar qué hay presente sin juzgarlo ni convertirlo en deberes.',
+          bullets: [
+            '1. Puedes registrar un momento o varios en el mismo día, o dejar días en blanco sin penalización.',
+            '2. Elige un tono (de Tormentoso a Sereno), marca etiquetas que describan tu mezcla emocional y, si quieres, tu postura ACT.',
+            '3. Al pulsar cualquier día del calendario verás tus momentos y también lo que registraste ese día en otras secciones de Khōra.'
+          ],
+          note: 'Sentirse "revuelto" no es un fallo: nombrarlo ya es un acto de presencia y defusión.'
+        },
         'history': {
           title:'Historial en Frío y Consolidación',
           time:'2 min',

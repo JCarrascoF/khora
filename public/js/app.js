@@ -183,7 +183,11 @@ class AppController {
       'insight-terapia': 'therapy',
       'insight-historial': 'history',
       'insight-graficos': 'charts',
-      'insight-actividad': 'activity',
+      'insight-actividad': 'calendar',
+      'activity': 'calendar',
+      'calendario': 'calendar',
+      'insight-calendario': 'calendar',
+      'insight-calendar': 'calendar',
       'learn': 'readings',
       'aprender': 'readings'
     };
@@ -211,10 +215,10 @@ class AppController {
       'insight': {
         label:'Evolución',
         items: [
+          { id:'calendar', icon:'', label:'Calendario Emocional', helpTopic:'insight-calendario' },
           { id:'therapy', icon:'', label:'Cuaderno de Terapia', helpTopic:'cuaderno-terapia' },
           { id:'history', icon:'', label:'Historial en Frío', helpTopic:'insight-historial' },
-          { id:'charts', icon:'', label:'Gráficos y Hexaflex' },
-          { id:'activity', icon:'', label:'Actividad Reciente' }
+          { id:'charts', icon:'', label:'Gráficos y Hexaflex' }
         ]
       },
       'learn': {
@@ -284,7 +288,7 @@ class AppController {
       'home', 'guide',
       'act-space', 'toolkit', 'compass', 'false-peace', 'readings', 'pills-anchors',
       'values', 'bus', 'anchors', 'patterns',
-      'therapy', 'history', 'charts', 'activity'
+      'therapy', 'calendar', 'history', 'charts'
     ];
     const handleHashRoute = (rawHash, { isInitial = false } = {}) => {
       const clean = (rawHash || '').replace('#', '');
@@ -641,20 +645,20 @@ class AppController {
       activeGroup = 'yo';
     } else if (
       resolvedSubView === 'therapy' ||
+      resolvedSubView === 'calendar' ||
       resolvedSubView === 'charts' ||
-      resolvedSubView === 'history' ||
-      resolvedSubView === 'activity'
+      resolvedSubView === 'history'
     ) {
       sectionId = 'insight';
       activeGroup = 'insight';
       if (window.insightApp) {
         const tabMap = {
           'therapy': 'terapia',
+          'calendar': 'calendario',
           'charts': 'graficos',
-          'history': 'historial',
-          'activity': 'actividad'
+          'history': 'historial'
         };
-        window.insightApp.activeInsightTab = tabMap[resolvedSubView] || 'terapia';
+        window.insightApp.activeInsightTab = tabMap[resolvedSubView] || 'calendario';
       }
     } else if (resolvedSubView === 'guide') {
       sectionId = 'guide';
@@ -712,6 +716,25 @@ class AppController {
     });
 
     // Switch view containers
+    const leavingSec = (options.swipeDir === 'next' || options.swipeDir === 'prev')
+      ? document.querySelector('.subapp-section.active')
+      : null;
+    const targetSec = document.getElementById(`${sectionId}-view`);
+    const appMain = document.querySelector('.app-main');
+    if (leavingSec && targetSec && leavingSec !== targetSec && appMain && typeof document.createElement === 'function') {
+      appMain.querySelector('.subapp-section-leaving')?.remove?.();
+      const tabGhost = document.createElement('div');
+      tabGhost.className = `subapp-section-leaving ${options.swipeDir === 'next' ? 'leave-to-left' : 'leave-to-right'}`;
+      tabGhost.setAttribute('aria-hidden', 'true');
+      if (typeof options.swipeLeaveX === 'number') {
+        tabGhost.style?.setProperty?.('--swipe-leave-start-x', `${Math.round(options.swipeLeaveX)}px`);
+        tabGhost.style?.setProperty?.('--swipe-leave-start-opacity', String(options.swipeLeaveOpacity ?? 1));
+      }
+      tabGhost.innerHTML = String(leavingSec.innerHTML || '').replace(/\sid="[^"]*"/g, '');
+      appMain.appendChild(tabGhost);
+      setTimeout(() => tabGhost.remove?.(), 440);
+    }
+
     document.querySelectorAll('.subapp-section').forEach(sec => {
       sec.classList.remove('active', 'swipe-from-right', 'swipe-from-left', 'swipe-preview');
       sec.style.transition = '';
@@ -721,8 +744,6 @@ class AppController {
       sec.style.removeProperty('--swipe-start-x');
       sec.style.removeProperty('--swipe-start-opacity');
     });
-
-    const targetSec = document.getElementById(`${sectionId}-view`);
     if (targetSec) {
       if (options.swipeDir === 'next' || options.swipeDir === 'prev') {
         if (typeof options.swipeStartX === 'number') {
@@ -758,18 +779,21 @@ class AppController {
       window.insightApp.render();
       window.insightApp.bindEvents();
     } else if (sectionId === 'compass' && window.brujulaValoresApp) {
-      this.setFlowImmersive(true);
+      const isEn = window.i18n?.getLang?.() === 'en';
+      this.setFlowImmersive(true, { label: isEn ? 'Values Compass' : 'Brújula de Valores' });
       window.brujulaValoresApp.render();
       window.brujulaValoresApp.bindEvents();
     } else if (sectionId === 'pills-anchors' && window.pildorasAnclajesApp) {
       window.pildorasAnclajesApp.render();
       window.pildorasAnclajesApp.bindEvents();
     } else if (sectionId === 'act-space' && window.espacioActApp) {
-      this.setFlowImmersive(true);
+      const isEn = window.i18n?.getLang?.() === 'en';
+      this.setFlowImmersive(true, { label: isEn ? 'ACT Space' : 'Espacio ACT' });
       window.espacioActApp.render();
       window.espacioActApp.bindEvents();
     } else if (sectionId === 'false-peace' && window.pazFalsaApp) {
-      this.setFlowImmersive(true);
+      const isEn = window.i18n?.getLang?.() === 'en';
+      this.setFlowImmersive(true, { label: isEn ? 'False Peace' : 'Paz Falsa' });
       window.pazFalsaApp.render();
       window.pazFalsaApp.bindEvents();
     } else if (sectionId === 'patterns' && window.radarPatronesApp) {
@@ -786,11 +810,21 @@ class AppController {
   }
 
   setFlowImmersive(active, onExit = null) {
+    const labelEl = document.getElementById('flow-immersive-label');
     if (active) {
-      this._flowImmersiveOnExit = typeof onExit === 'function' ? onExit : null;
+      const opts = typeof onExit === 'function'
+        ? { onExit, label: '' }
+        : (onExit && typeof onExit === 'object' ? onExit : {});
+      this._flowImmersiveOnExit = typeof opts.onExit === 'function' ? opts.onExit : null;
+      if (labelEl) {
+        labelEl.textContent = opts.label || '';
+      }
       document.body.classList.add('flow-immersive');
     } else {
       this._flowImmersiveOnExit = null;
+      if (labelEl) {
+        labelEl.textContent = '';
+      }
       document.body.classList.remove('flow-immersive', 'flow-keyboard-open');
     }
   }
@@ -814,7 +848,8 @@ class AppController {
       {
         view: 'act-space',
         primary: true,
-        title: 'Siento agobio, tensión o la cabeza llena de ruido',
+        icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg>`,
+        title: 'Tengo la cabeza a mil o algo me pesa por dentro',
         does: isEn
           ? 'Put what you feel into words, <span class="act-term" data-term="defusion">let go of the mental struggle</span>, and give <span class="act-term" data-term="aceptacion">your body a breather</span>.'
           : 'Pon en palabras lo que sientes, <span class="act-term" data-term="defusion">suelta la pelea mental</span> y dale un <span class="act-term" data-term="aceptacion">respiro a tu cuerpo</span>.'
@@ -822,7 +857,8 @@ class AppController {
       {
         view: 'toolkit',
         primary: false,
-        title: 'Voy muy acelerado/a y necesito frenar un momento',
+        icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>`,
+        title: 'Voy acelerado/a y necesito parar un minuto',
         does: isEn
           ? 'One-minute resets to breathe, <span class="act-term" data-term="echar-el-ancla">pause the urge</span>, or reply calmly.'
           : 'Pausas de un minuto para respirar, <span class="act-term" data-term="echar-el-ancla">frenar el impulso</span> o responder con calma.'
@@ -830,7 +866,8 @@ class AppController {
       {
         view: 'compass',
         primary: false,
-        title: 'No sé qué hacer o me cuesta tomar una decisión',
+        icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
+        title: 'Estoy bloqueado/a con una decisión y no sé qué hacer',
         does: isEn
           ? 'Clarify what fear is holding you back and pick the step that <span class="act-term" data-term="valores-act">makes the most sense to you</span>.'
           : 'Aclara qué miedo te está frenando y elige el paso que tenga más <span class="act-term" data-term="valores-act">sentido para ti</span>.'
@@ -838,10 +875,21 @@ class AppController {
       {
         view: 'false-peace',
         primary: false,
-        title: 'He dicho que sí por compromiso o miedo al conflicto',
+        icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+        title: 'He dicho que sí sin querer, por no quedar mal o evitar líos',
         does: isEn
           ? 'Write down when <span class="act-term" data-term="paz-falsa">you gave in out of obligation</span> to understand the toll and learn to protect your boundaries.'
           : 'Anota cuándo <span class="act-term" data-term="paz-falsa">cediste por compromiso</span> para entender el desgaste y aprender a cuidar tus límites.'
+      },
+      {
+        action: 'emotional-climate',
+        id: 'btn-home-climate-add',
+        primary: false,
+        icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg>`,
+        title: 'Quiero apuntar cómo me siento',
+        does: isEn
+          ? 'A 10-second check-in with no judgment: your tone, what is present, and how you are handling it.'
+          : 'Un registro de 10 segundos sin juzgar: tu tono, qué notas ahora y cómo lo llevas.'
       }
     ];
 
@@ -861,10 +909,10 @@ class AppController {
         ` : ''}
 
         <div>
-          <div class="cozy-section-label">Ahora…</div>
           <div class="guided-triage-grid">
             ${hotFlows.map(flow => `
-              <button type="button" class="triage-card ${flow.primary ? 'triage-card-primary' : ''}" data-go-view="${flow.view}">
+              <button type="button" class="triage-card ${flow.primary ? 'triage-card-primary' : ''}" ${flow.id ? `id="${flow.id}"` : ''} ${flow.view ? `data-go-view="${flow.view}"` : ''} ${flow.action ? `data-home-action="${flow.action}"` : ''}>
+                <span class="triage-card-icon">${flow.icon}</span>
                 <div class="triage-card-body">
                   <div class="triage-card-title">${flow.title}</div>
                   <p class="triage-card-desc">${flow.does}</p>
@@ -899,6 +947,369 @@ class AppController {
         if (target) this.navigate(target);
       });
     });
+
+    document.getElementById('btn-home-climate-add')?.addEventListener('click', () => {
+      this.openEmotionalCheckinFlow();
+    });
+  }
+
+
+  openEmotionalCheckinFlow({ date = null, initialTone = 3, entry = null, onSaved = null } = {}) {
+    const climate = window.KhoraClimate;
+    if (!climate || !window.stateManager || !window.KhoraUI) return;
+
+    const container = document.querySelector('.subapp-section.active') || document.getElementById('home-view');
+    if (!container) return;
+
+    const isEn = window.i18n?.getLang?.() === 'en';
+    const esc = window.KhoraUtils?.escapeHtml || (s => String(s || ''));
+    const todayKey = window.stateManager.formatLocalDateKey();
+    const targetDate = entry?.date || date || todayKey;
+
+    const state = {
+      step: 1,
+      tone: Number(entry?.tone || initialTone || 3),
+      tags: Array.isArray(entry?.tags) ? [...entry.tags] : [],
+      actStance: entry?.actStance || null,
+      note: entry?.note || '',
+      supportExpanded: false
+    };
+
+    const steps = [
+      { step: 1, label: isEn ? '1. Tone' : '1. Tono' },
+      { step: 2, label: isEn ? "2. What's up" : '2. Qué notas' },
+      { step: 3, label: isEn ? '3. Response' : '3. Cómo vas' }
+    ];
+
+    const dateObj = new Date(`${targetDate}T12:00:00`);
+    const dateBadgeLabel = targetDate !== todayKey && !Number.isNaN(dateObj.getTime())
+      ? dateObj.toLocaleDateString(isEn ? 'en-US' : 'es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+      : '';
+
+    const knownPredefined = new Set([
+      ...climate.TAGS.map(t => t.id.toLowerCase()),
+      ...(climate.AREAS || []).map(a => a.id.toLowerCase())
+    ]);
+
+    const getRecentUserTags = () => {
+      const seen = new Set();
+      const recent = [];
+      window.stateManager.getEmotionalCheckins().forEach(c => {
+        (c.tags || []).forEach(tag => {
+          const clean = String(tag || '').trim();
+          const low = clean.toLowerCase();
+          if (!clean || knownPredefined.has(low) || seen.has(low)) return;
+          seen.add(low);
+          recent.push(clean);
+        });
+      });
+      return recent.slice(0, 6);
+    };
+
+    const toggleTagValue = (rawVal) => {
+      const val = String(rawVal || '').trim();
+      if (!val) return;
+      const idx = state.tags.findIndex(t => t.toLowerCase() === val.toLowerCase());
+      if (idx !== -1) state.tags.splice(idx, 1);
+      else state.tags.push(val);
+    };
+
+    const addCustomTagsFromInput = (rawText) => {
+      const parts = String(rawText || '').split(',').map(s => s.trim()).filter(Boolean);
+      parts.forEach(part => {
+        if (!state.tags.some(t => t.toLowerCase() === part.toLowerCase())) {
+          state.tags.push(part);
+        }
+      });
+      return parts.length > 0;
+    };
+
+    const restoreOrigin = () => {
+      this.setFlowImmersive(false);
+      if (typeof onSaved === 'function') {
+        onSaved();
+      } else if (this.currentView === 'calendar' && window.insightApp) {
+        window.insightApp.render();
+        window.insightApp.bindEvents();
+      } else {
+        this.renderGuiaInicio();
+      }
+    };
+
+    this.setFlowImmersive(true, {
+      onExit: restoreOrigin,
+      label: isEn ? 'Emotional climate' : 'Clima emocional'
+    });
+
+    const renderStepHtml = () => {
+      if (state.step === 1) {
+        return `
+          <div class="act-step-content climate-flow-step">
+            <h2 class="act-step-title">${entry ? (isEn ? 'Edit emotional climate' : 'Editar momento') : (isEn ? 'How are you feeling right now?' : '¿Cómo estás en este momento?')}</h2>
+            <p class="act-step-subtitle">${isEn ? 'No overthinking — pick what feels closest.' : 'Sin darle muchas vueltas: elige lo que más se acerque.'}</p>
+            ${dateBadgeLabel ? `<div class="climate-flow-date-hint">${isEn ? 'For' : 'Para el'} ${esc(dateBadgeLabel)}</div>` : ''}
+
+            <div class="climate-tones-flow-list">
+              ${climate.TONES.map(t => `
+                <button type="button" class="climate-tone-flow-card ${state.tone === t.id ? 'is-selected' : ''}" data-flow-tone="${t.id}" data-tone="${t.id}">
+                  <span class="climate-tone-icon" data-tone="${t.id}" aria-hidden="true">${climate.getToneIcon(t.id, 22)}</span>
+                  <span class="climate-tone-flow-text">
+                    <strong>${isEn ? t.labelEn : t.labelEs}</strong>
+                    <small>${isEn ? t.hintEn : t.hintEs}</small>
+                  </span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.step === 2) {
+        const recentUserTags = getRecentUserTags().filter(
+          rt => !state.tags.some(s => s.toLowerCase() === rt.toLowerCase())
+        );
+        const selectedChipsHtml = state.tags.length > 0
+          ? state.tags.map(tag => `
+              <span class="climate-selected-chip">
+                <span>${esc(climate.getTagLabel(tag, isEn))}</span>
+                <button type="button" class="climate-chip-remove" data-remove-climate-tag="${esc(tag)}" aria-label="${isEn ? 'Remove' : 'Quitar'} ${esc(tag)}">×</button>
+              </span>
+            `).join('')
+          : `<span class="climate-empty-tags-hint">${isEn ? 'Optional — write a word or leave it blank.' : 'Opcional: escribe lo que notas o déjalo en blanco.'}</span>`;
+
+        return `
+          <div class="act-step-content climate-flow-step">
+            <h2 class="act-step-title">${isEn ? 'What are you noticing right now?' : '¿Qué notas ahora o dónde se refleja?'}</h2>
+            <p class="act-step-subtitle">${isEn ? 'Put it in your own words (a feeling, work, home…).' : 'Ponlo con tus palabras (una sensación, algo del trabajo, de casa…).'}</p>
+
+            <div class="climate-custom-tag-row">
+              <input type="text" id="climate-custom-tag-input" class="form-input" maxlength="36" placeholder="${isEn ? 'E.g. tight chest, work overload, relief…' : 'Ej. nudo en el pecho, saturación, trabajo…'}">
+              <button type="button" class="btn-secondary" id="btn-add-custom-tag">+ ${isEn ? 'Add' : 'Añadir'}</button>
+            </div>
+
+            <div class="climate-selected-wrap" id="climate-selected-wrap">
+              ${selectedChipsHtml}
+            </div>
+
+            ${recentUserTags.length > 0 ? `
+              <div class="climate-recent-block">
+                <div class="climate-support-label">${isEn ? 'Your recent words' : 'Tus palabras recientes'}</div>
+                <div class="climate-tags-wrap">
+                  ${recentUserTags.map(rt => `<button type="button" class="climate-tag-chip" data-climate-tag="${esc(rt)}">${esc(rt)}</button>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="climate-support-toggle-wrap">
+              <button type="button" class="btn-inline-link" id="btn-toggle-climate-support" aria-expanded="${state.supportExpanded ? 'true' : 'false'}">
+                ${state.supportExpanded
+                  ? (isEn ? '▴ Hide support words & areas' : '▴ Ocultar palabras de apoyo y áreas')
+                  : (isEn ? 'Having trouble naming it? View support words & areas' : '¿Te cuesta ponerle nombre? Ver palabras de apoyo y áreas')}
+              </button>
+            </div>
+
+            <div class="climate-support-drawer ${state.supportExpanded ? '' : 'hidden'}" id="climate-support-drawer">
+              <div class="climate-support-group">
+                <div class="climate-support-label">${isEn ? 'Feelings & states' : 'Sensaciones y mezcla'}</div>
+                <div class="climate-tags-wrap">
+                  ${climate.TAGS.map(t => {
+                    const active = state.tags.some(s => s.toLowerCase() === t.id.toLowerCase());
+                    return `<button type="button" class="climate-tag-chip ${active ? 'is-selected' : ''}" data-climate-tag="${esc(t.id)}">${esc(isEn ? t.en : t.id)}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+              <div class="climate-support-group">
+                <div class="climate-support-label">${isEn ? 'Life area (optional)' : 'Ámbito / área de vida (opcional)'}</div>
+                <div class="climate-tags-wrap">
+                  ${(climate.AREAS || []).map(a => {
+                    const active = state.tags.some(s => s.toLowerCase() === a.id.toLowerCase());
+                    return `<button type="button" class="climate-tag-chip ${active ? 'is-selected' : ''}" data-climate-tag="${esc(a.id)}">${esc(isEn ? a.en : a.id)}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="act-step-content climate-flow-step">
+          <h2 class="act-step-title">${isEn ? 'How are you handling it right now?' : '¿Qué estás haciendo con esto ahora?'}</h2>
+          <p class="act-step-subtitle">${isEn ? 'Optional: note how you are handling it or add a quick note.' : 'Opcional: marca cómo lo llevas o añade una nota rápida si te sirve.'}</p>
+
+          <div class="climate-flow-section">
+            <div class="form-label">${isEn ? 'Your response (optional)' : 'Tu respuesta (opcional)'}</div>
+            <div class="climate-stance-row">
+              ${climate.STANCES.map(s => `
+                <button type="button" class="climate-stance-chip ${state.actStance === s.id ? 'is-selected' : ''}" data-flow-stance="${s.id}">
+                  ${isEn ? s.labelEn : s.labelEs}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="climate-flow-section">
+            <label class="form-label" for="climate-note-input">${isEn ? 'Brief note (optional)' : 'Nota breve (opcional)'}</label>
+            <textarea id="climate-note-input" class="form-textarea" rows="3" placeholder="${isEn ? 'Context or anything you want to remember…' : 'Contexto o algo que quieras recordar…'}">${esc(state.note)}</textarea>
+          </div>
+        </div>
+      `;
+    };
+
+    const renderFooterHtml = () => {
+      if (state.step === 1) {
+        return `
+          <button type="button" class="btn-secondary" id="btn-climate-prev" disabled>${isEn ? '← Back' : '← Atrás'}</button>
+          <button type="button" class="btn-primary" id="btn-climate-next">${isEn ? 'Next →' : 'Siguiente →'}</button>
+        `;
+      }
+      if (state.step === 2) {
+        return `
+          <button type="button" class="btn-secondary" id="btn-climate-prev">${isEn ? '← Back' : '← Atrás'}</button>
+          <button type="button" class="btn-primary" id="btn-climate-next">${isEn ? 'Next →' : 'Siguiente →'}</button>
+        `;
+      }
+      return `
+        <button type="button" class="btn-secondary" id="btn-climate-prev">${isEn ? '← Back' : '← Atrás'}</button>
+        <div class="climate-flow-actions-end">
+          ${entry ? `<button type="button" class="btn-secondary climate-delete-btn" id="btn-delete-climate-checkin">${isEn ? 'Delete' : 'Eliminar'}</button>` : ''}
+          <button type="button" class="btn-primary" id="btn-save-climate-checkin">${isEn ? 'Save' : 'Guardar'}</button>
+        </div>
+      `;
+    };
+
+    const goToStep = (targetStep) => {
+      if (targetStep === state.step || targetStep < 1 || targetStep > steps.length) return;
+      if (state.step === 2) {
+        const input = document.getElementById('climate-custom-tag-input');
+        if (input?.value) {
+          addCustomTagsFromInput(input.value);
+          input.value = '';
+        }
+      } else if (state.step === 3) {
+        const noteEl = document.getElementById('climate-note-input');
+        if (noteEl) state.note = noteEl.value;
+      }
+      const prevStep = state.step;
+      state.step = targetStep;
+      window.KhoraUI?.prepareTypeformTransition?.(container.id);
+      renderAndBind(true);
+      window.KhoraUI?.animateTypeformTransition?.(container.id, prevStep, targetStep, steps.length);
+    };
+
+    const renderAndBind = (resetScroll = true) => {
+      container.innerHTML = window.KhoraUI.renderTypeformShell({
+        currentStep: state.step,
+        totalSteps: steps.length,
+        steps,
+        navAriaLabel: isEn ? 'Emotional climate steps' : 'Pasos de clima emocional',
+        bodyId: 'climate-step-body',
+        stepHtml: renderStepHtml(),
+        footerHtml: renderFooterHtml()
+      });
+
+      if (resetScroll) {
+        window.KhoraUtils?.scrollToTop?.();
+      }
+
+      container.querySelector('[data-flow-exit]')?.addEventListener('click', () => {
+        this.exitFlowImmersive();
+      });
+
+      window.KhoraUtils?.bindGotoStep?.(container, (targetStep) => {
+        goToStep(targetStep);
+      });
+
+      container.querySelectorAll('[data-flow-tone]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tone = Number(btn.dataset.flowTone) || 3;
+          container.querySelectorAll('[data-flow-tone]').forEach(b => b.classList.toggle('is-selected', b === btn));
+        });
+      });
+
+      const commitPendingTagInput = () => {
+        const input = document.getElementById('climate-custom-tag-input');
+        if (!input || !input.value.trim()) return false;
+        const added = addCustomTagsFromInput(input.value);
+        input.value = '';
+        return added;
+      };
+
+      document.getElementById('btn-add-custom-tag')?.addEventListener('click', () => {
+        if (commitPendingTagInput()) renderAndBind(false);
+      });
+
+      document.getElementById('climate-custom-tag-input')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ',') {
+          e.preventDefault();
+          if (commitPendingTagInput()) renderAndBind(false);
+        }
+      });
+
+      container.querySelectorAll('[data-remove-climate-tag]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          toggleTagValue(btn.dataset.removeClimateTag);
+          renderAndBind(false);
+        });
+      });
+
+      container.querySelectorAll('[data-climate-tag]').forEach(chip => {
+        chip.addEventListener('click', () => {
+          toggleTagValue(chip.dataset.climateTag);
+          renderAndBind(false);
+        });
+      });
+
+      document.getElementById('btn-toggle-climate-support')?.addEventListener('click', () => {
+        commitPendingTagInput();
+        state.supportExpanded = !state.supportExpanded;
+        renderAndBind(false);
+      });
+
+      container.querySelectorAll('[data-flow-stance]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.flowStance;
+          state.actStance = state.actStance === val ? null : val;
+          container.querySelectorAll('[data-flow-stance]').forEach(b => {
+            b.classList.toggle('is-selected', b.dataset.flowStance === state.actStance);
+          });
+        });
+      });
+
+      document.getElementById('climate-note-input')?.addEventListener('input', (e) => {
+        state.note = e.target.value;
+      });
+
+      document.getElementById('btn-climate-prev')?.addEventListener('click', () => {
+        goToStep(state.step - 1);
+      });
+
+      document.getElementById('btn-climate-next')?.addEventListener('click', () => {
+        goToStep(state.step + 1);
+      });
+
+      document.getElementById('btn-delete-climate-checkin')?.addEventListener('click', () => {
+        if (entry?.id) {
+          window.stateManager.deleteEmotionalCheckin(entry.id);
+        }
+        this.exitFlowImmersive();
+      });
+
+      document.getElementById('btn-save-climate-checkin')?.addEventListener('click', () => {
+        const noteVal = document.getElementById('climate-note-input')?.value ?? state.note;
+        window.stateManager.saveEmotionalCheckin({
+          id: entry?.id || null,
+          date: targetDate,
+          tone: state.tone,
+          tags: state.tags,
+          actStance: state.actStance,
+          note: noteVal
+        });
+        this.exitFlowImmersive();
+      });
+    };
+
+    renderAndBind(true);
   }
 
   renderKhoraGuide() {
@@ -982,8 +1393,8 @@ class AppController {
             text: tr('visualiza tendencias en el tiempo y el equilibrio entre los 6 procesos de flexibilidad psicológica de ACT.')
           },
           {
-            name: tr('Actividad Reciente'),
-            text: tr('una línea temporal breve para ver tus últimos pasos y micro-victorias sin abrumarte con métricas.')
+            name: tr('Calendario Emocional'),
+            text: tr('revisa tu clima emocional del mes, añade notas al día y navega entre registros con un vistazo sereno.')
           }
         ],
         connection: tr('Se alimenta automáticamente de lo que vas registrando en Ahora; si acabas de empezar, es normal verla casi vacía al principio.'),
@@ -2142,7 +2553,7 @@ class AppController {
 
           return {
             elements: stage
-              ? Array.from(stage.children).filter(c => !c.classList.contains('act-typeform-footer') && !c.classList.contains('swipe-skeleton') && !c.classList.contains('swipe-step-preview'))
+              ? Array.from(stage.children).filter(c => !c.classList.contains('act-typeform-footer') && !c.classList.contains('swipe-skeleton') && !c.classList.contains('swipe-step-preview') && !c.classList.contains('act-typeform-leaving'))
               : [],
             previewHost: stage,
             getPreviewHtml,
@@ -2191,7 +2602,9 @@ class AppController {
               this.navigate(targetView, {
                 swipeDir: dir,
                 swipeStartX: commitState?.offset,
-                swipeStartOpacity: commitState?.opacity
+                swipeStartOpacity: commitState?.opacity,
+                swipeLeaveX: commitState?.leaveX,
+                swipeLeaveOpacity: commitState?.leaveOpacity
               });
             }
           }
