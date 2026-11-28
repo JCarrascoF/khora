@@ -1393,8 +1393,8 @@ class AppController {
             text: tr('visualiza tendencias en el tiempo y el equilibrio entre los 6 procesos de flexibilidad psicológica de ACT.')
           },
           {
-            name: tr('Actividad Reciente'),
-            text: tr('una línea temporal breve para ver tus últimos pasos y micro-victorias sin abrumarte con métricas.')
+            name: tr('Calendario Emocional'),
+            text: tr('revisa tu clima emocional del mes, añade notas al día y navega entre registros con un vistazo sereno.')
           }
         ],
         connection: tr('Se alimenta automáticamente de lo que vas registrando en Ahora; si acabas de empezar, es normal verla casi vacía al principio.'),
