@@ -1974,7 +1974,8 @@ class StateManager {
         .map(t => String(t || '').trim())
         .filter(Boolean)
     )).slice(0, 8);
-    const cleanStance = ['fighting', 'making_room', 'values_step'].includes(actStance) ? actStance : null;
+    const knownStances = (window.KhoraClimate?.STANCES || []).map(s => s.id);
+    const cleanStance = knownStances.includes(actStance) ? actStance : null;
     const cleanNote = String(note || '').trim();
     const nowTs = Number(timestamp) || Date.now();
     const cleanDate = (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) ? date : this.formatLocalDateKey(nowTs);
