@@ -66,6 +66,7 @@ class InsightApp {
   }
 
   renderCalendarioTab(pfEntries = [], actEntries = []) {
+    const tr = (es, en) => (window.i18n?.getLang?.() === 'en' ? en : es);
     const isEn = window.i18n?.getLang?.() === 'en';
     const climate = window.KhoraClimate;
     const sm = window.stateManager;
@@ -265,16 +266,16 @@ class InsightApp {
 
           ${topMonthTags.length > 0 ? `
             <div class="cal-month-tags">
-              <span class="cal-sublabel" style="margin: 0;">${isEn ? 'Most frequent this month:' : 'Etiquetas más frecuentes este mes:'}</span>
+              <span class="cal-sublabel cal-sublabel--tags">${tr('Etiquetas más frecuentes este mes:', 'Most frequent this month')}</span>
               ${topMonthTags.map(([label, count]) => `<span class="climate-tag-pill">${this.escapeHtml(label)} · ${count}</span>`).join('')}
             </div>
           ` : ''}
         </div>
 
         <div class="card cal-detail-card">
-          <div class="card-header flex-between" style="flex-wrap: wrap; gap: 8px;">
-            <h4 class="card-title" style="margin: 0; text-transform: capitalize;">${this.escapeHtml(selDateFormatted)}</h4>
-            <button type="button" class="btn-secondary" id="btn-cal-add-selected" style="font-size: 0.82rem; padding: 6px 12px;">+ ${isEn ? 'Add moment' : 'Añadir momento'}</button>
+          <div class="card-header flex-between cal-detail-header">
+            <h4 class="card-title cal-detail-title">${this.escapeHtml(selDateFormatted)}</h4>
+            <button type="button" class="btn-secondary btn-secondary--sm" id="btn-cal-add-selected">+ ${tr('Añadir momento', 'Add moment')}</button>
           </div>
           <div class="cal-entries-list">
             ${selCheckinsHtml}
@@ -1494,6 +1495,7 @@ class InsightApp {
       btn.addEventListener('click', () => {
         const id = btn.dataset.deleteCheckin;
         if (!id) return;
+        if (!confirm(window.i18n?.getLang?.() === 'en' ? 'Delete this emotional climate record?' : '¿Eliminar este registro de clima emocional?')) return;
         window.stateManager.deleteEmotionalCheckin(id);
         this.render();
         this.bindEvents();

@@ -225,8 +225,13 @@ test.describe('Khōra Mobile UI & Swipe Regression', () => {
     await expect(page.locator('.cal-grid')).toBeVisible();
     await expect(page.locator('.cal-entry-card')).toHaveCount(1);
 
-    // Delete entry via trash icon
-    await page.locator('[data-delete-checkin]').first().click();
+    // Delete entry via trash icon (confirm dialog matches the repo's confirm convention).
+    // Register dialog handler before awaiting click(): window.confirm() is synchronous and blocks
+    // click() from resolving until the dialog is accepted/dismissed.
+    // force: the re-render leaves .card's box-shadow/border transition settling, so Playwright's
+    // actionability stability check would otherwise keep retrying the click for the full timeout.
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('[data-delete-checkin]').first().click({ force: true });
     await expect(page.locator('.cal-entry-card')).toHaveCount(0);
   });
 });
