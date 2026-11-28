@@ -101,7 +101,7 @@ class InsightApp {
     pfEntries.forEach(p => addActivity(p.timestamp, 'pf', p));
     sm.getCompassEntries().forEach(c => addActivity(c.timestamp, 'compass', c));
     (sm.getTherapyReflections?.() || []).forEach(r => addActivity(r.createdAt || r.timestamp, 'therapy', r));
-    ((sm.getProfile?.() || {}).progressLog || []).forEach(p => addActivity(p.timestamp, 'progress', p));
+    ((sm.getProfile?.() || {}).progressLog || []).forEach(p => addActivity(p.date, 'progress', p));
 
     const firstDayOfMonth = new Date(year, month, 1);
     const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -224,7 +224,7 @@ class InsightApp {
               const snippet = raw.length > 90 ? `${raw.slice(0, 90)}…` : raw;
               return `<li class="cal-activity-row"><span><strong>${isEn ? 'Therapy Notebook:' : 'Cuaderno de Terapia:'}</strong> ${this.escapeHtml(snippet)}</span><button type="button" class="btn-link-subtle" data-cal-nav="therapy">${viewLabel}</button></li>`;
             }
-            const label = this.escapeHtml(item.label || item.text || '');
+            const label = this.escapeHtml(item.note || item.label || item.text || '');
             return `<li class="cal-activity-row"><span><strong>${isEn ? 'Activity:' : 'Actividad:'}</strong> ${label}</span></li>`;
           }).join('')}
         </ul>
@@ -372,70 +372,6 @@ class InsightApp {
               <canvas id="context-chart"></canvas>
             </div>
           </div>
-        </div>
-      </div>
-    `;
-  }
-
-  renderRecentActivitySection() {
-    const profile = window.stateManager.getProfile?.() || {};
-    const log = (profile.progressLog || []).slice(0, 8);
-    const hasExampleActivity = log.some(entry => window.stateManager?.isExampleItem?.(entry));
-    const typeIcons = {
-      challenge_added:'',
-      challenge_status:'',
-      concern_changed:'',
-      barrier_toggled:'',
-      passenger_added:'',
-      passenger_status:'',
-      manual_note:'',
-      values_updated:''
-    };
-
-    return `
-      <div class="card mt-4">
-        <div class="card-header" style="margin-bottom: 12px;">
-          <div class="title-with-help">
-<h3 class="card-title" style="margin: 0;">Actividad Reciente y Micro-Victorias</h3>
-            <button type="button" class="help-info-trigger" data-help-topic="resumen-progresion" aria-label="Información de esta herramienta">?</button>
-          </div>
-        </div>
-
-        ${hasExampleActivity ? `
-          <div class="example-notice-bar">
-            <span>Hay actividad de ejemplo en este historial. Puedes quitar los ejemplos cuando quieras.</span>
-            <button type="button" class="btn-secondary" data-clear-examples="true" style="font-size: 0.75rem; padding: 4px 10px;">
-              Quitar ejemplos
-            </button>
-          </div>
-        ` : ''}
-
-        ${log.length > 0 ? `
-          <div style="border-left: 2px solid var(--border-subtle); padding-left: 14px; margin-left: 6px; margin-bottom: 14px;">
-            ${log.map(entry => {
-              const date = new Date(entry.date);
-              const dateStr = date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
-              const icon = typeIcons[entry.type] || '•';
-              const isExample = window.stateManager?.isExampleItem?.(entry);
-              return `
-                <div style="position: relative; padding-bottom: 8px;">
-                  <span style="position: absolute; left: -21px; top: 4px; width: 10px; height: 10px; background: var(--sage-400); border-radius: 50%;"></span>
-                  <span style="font-size: 0.68rem; color: var(--text-muted);">${dateStr}</span>
-                  ${isExample ? '<span class="badge example-item-badge" style="margin-left: 6px;">Ejemplo guía</span>' : ''}
-                  <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 1px 0 0;"><span>${icon}</span> <span>${this.escapeHtml(entry.note)}</span></p>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        ` : `
-          <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">
-            Aún no hay actividad registrada. Tus cambios de foco, valores y notas irán apareciendo aquí.
-          </p>
-        `}
-
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <input type="text" id="input-progress-note" class="form-input" style="flex: 1; min-width: 200px; font-size: 0.84rem; padding: 8px 12px;" placeholder="Añadir aprendizaje o micro-victoria...">
-<button type="button" class="btn-secondary" id="btn-add-progress-note" style="font-size: 0.8rem; padding: 8px 14px; white-space: nowrap;">Anotar</button>
         </div>
       </div>
     `;
@@ -1536,18 +1472,6 @@ class InsightApp {
         window.pildorasAnclajesApp.currentTab = 'pildoras';
       }
       window.app?.navigate('readings');
-    });
-
-    document.getElementById('btn-add-progress-note')?.addEventListener('click', () => {
-      const input = document.getElementById('input-progress-note');
-      const note = input?.value?.trim();
-      if (note) {
-        window.stateManager.addProgressNote(note);
-        input.value = '';
-        this.render();
-        this.bindEvents();
-        window.app?.showToast('Nota de progreso añadida');
-      }
     });
 
     document.getElementById('btn-save-therapy-reflection')?.addEventListener('click', () => {

@@ -281,8 +281,7 @@
       "trigger": "Click en subnav 'Historial en Frío'",
       "archetype": "list-detail-feed",
       "characteristics": ["chip-grid", "help-trigger"],
-      "css_selectors": [".history-filter-bar", ".history-feed", ".history-card"],
-      "screenshot": "screenshots/01-screens/09-insight-historial.png"
+      "css_selectors": [".history-filter-bar", ".history-feed", ".history-card"]
     },
     {
       "id": "charts",
