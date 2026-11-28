@@ -845,6 +845,11 @@ blockquote {
   color: var(--text-primary);
 }
 
+.btn-secondary--sm {
+  font-size: 0.82rem;
+  padding: 6px 12px;
+}
+
 .btn-footer-feedback {
   border: none;
   border-radius: 0;
@@ -3159,49 +3164,18 @@ body.flow-immersive .subapp-section.active {
   letter-spacing: 0.14em;
 }
 
-.home-header-climate-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.cal-sublabel--tags {
+  margin: 0;
 }
 
-.home-climate-pill-btn {
-  display: inline-flex;
-  align-items: center;
+.cal-detail-header {
+  flex-wrap: wrap;
   gap: 8px;
-  padding: 7px 12px;
-  border-radius: 4px 4px 0 0;
-  border: none;
-  border-bottom: 1.5px solid var(--border-subtle);
-  background: transparent;
-  color: var(--text-primary);
-  font-size: 0.9rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
 }
 
-.home-climate-pill-btn:hover {
-  border-bottom-color: var(--sage-500);
-  background: color-mix(in srgb, var(--text-primary) 4%, transparent);
-}
-
-[data-buttons="editorial"] .home-climate-pill-btn {
-  padding: 7px 14px;
-  border-radius: var(--radius-sm);
-  border: 1px solid color-mix(in srgb, var(--border-subtle) 85%, transparent);
-  background: var(--bg-surface);
-  color: var(--text-secondary);
-}
-
-[data-buttons="editorial"] .home-climate-pill-btn:hover {
-  background: var(--bg-surface-subtle);
-  border-color: var(--sage-400);
-  color: var(--text-primary);
-}
-
-[data-surface="lino"][data-buttons="editorial"] .home-climate-pill-btn {
-  background: var(--bg-surface-elevated);
+.cal-detail-title {
+  margin: 0;
+  text-transform: capitalize;
 }
 
 .home-calendar-icon-btn {

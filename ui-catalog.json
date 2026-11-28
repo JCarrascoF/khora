@@ -268,7 +268,7 @@
       "characteristics": ["stepper-pills", "progress-track", "chip-grid", "bottom-actions-bar"],
       "css_selectors": [".act-typeform-shell", ".climate-tones-flow-list", ".climate-tone-flow-card", ".climate-support-drawer"],
       "lino_selectors": [".climate-tone-flow-card", ".climate-support-drawer"],
-      "button_style_selectors": [".home-climate-pill-btn", ".climate-tag-chip", ".climate-stance-chip"]
+      "button_style_selectors": [".climate-tag-chip", ".climate-stance-chip"]
     },
     {
       "id": "history",

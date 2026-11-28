@@ -953,24 +953,6 @@ class AppController {
     });
   }
 
-  renderHomeHeaderClimateAction(isEn = false) {
-    const climate = window.KhoraClimate;
-    if (!climate || !window.stateManager || typeof window.stateManager.getEmotionalCheckins !== 'function') return '';
-
-    const cloudSunIcon = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg>`;
-
-    return `
-      <div class="home-header-climate-actions">
-        <button type="button" class="home-climate-pill-btn" id="btn-home-climate-add" title="${isEn ? 'Log emotional climate' : 'Registrar clima emocional'}">
-          ${cloudSunIcon}<span>${isEn ? 'How am I?' : '¿Cómo estoy?'}</span>
-        </button>
-      </div>
-    `;
-  }
-
-  openEmotionalCheckinModal(options = {}) {
-    return this.openEmotionalCheckinFlow(options);
-  }
 
   openEmotionalCheckinFlow({ date = null, initialTone = 3, entry = null, onSaved = null } = {}) {
     const climate = window.KhoraClimate;
