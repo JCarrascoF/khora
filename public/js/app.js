@@ -1494,7 +1494,7 @@ class AppController {
             <div style="margin-bottom: 10px;">
               <span class="cozy-meta-tag">${esc(tr('Guía de uso'))}</span>
             </div>
-            <h2 style="font-size: 1.45rem; font-weight: 800; color: var(--text-primary); margin: 0 0 18px; line-height: 1.3;">
+            <h2 class="card-title" style="font-size: 1.45rem; margin: 0 0 18px; line-height: 1.3;">
               ${esc(activeSection.title)}
             </h2>
 
@@ -2004,7 +2004,7 @@ class AppController {
             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
           </svg>
         </div>
-        <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--text-primary); margin: 0 0 2px 0;">
+        <h2 style="font-size: 1.25rem; color: var(--text-primary); margin: 0 0 2px 0;">
           Khōra bloqueado
         </h2>
         <div style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">

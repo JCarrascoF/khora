@@ -25,6 +25,8 @@ button {
 .modal-card h2,
 .modal-card h3,
 .privacy-lock-card h2,
+.act-step-question,
+.act-step-title,
 blockquote {
   font-family: var(--font-serif);
   font-weight: 500;
@@ -463,9 +465,22 @@ blockquote {
 }
 
 .internal-tabs-bar {
+  display: flex;
+  flex-wrap: nowrap;
   gap: 18px;
   padding-bottom: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
   border-bottom: 1px solid var(--border-subtle);
+}
+
+.internal-tabs-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.internal-tabs-bar .internal-tab-btn {
+  flex-shrink: 0;
 }
 
 .internal-tab-btn {
@@ -1840,12 +1855,15 @@ body.flow-immersive .subapp-section.active {
 
 .cozy-loop-list {
   margin: 14px 0 18px;
-  border-top: 1px solid var(--border-subtle);
 }
 
 .cozy-loop-row {
   padding: 11px 0;
   border-bottom: 1px solid var(--border-subtle);
+}
+
+.cozy-loop-row:last-child {
+  border-bottom: none;
 }
 
 .cozy-loop-step {
@@ -2326,9 +2344,13 @@ body.flow-immersive .subapp-section.active {
   background-color: transparent;
   border: none;
   border-top: 1px solid var(--border-subtle);
-  border-bottom: 1px solid var(--border-subtle);
   border-radius: 0;
   padding: 18px 0;
+}
+
+:root .triage-calm-item:first-child,
+[data-surface="editorial"] .triage-calm-item:first-child {
+  border-top: none;
 }
 
 :root .triage-calm-item:hover,
@@ -2354,11 +2376,11 @@ body.flow-immersive .subapp-section.active {
   margin-bottom: 0;
 }
 
-:root .cozy-value-layer:last-child,
-:root .cozy-pattern-layer:last-child,
-[data-surface="editorial"] .cozy-value-layer:last-child,
-[data-surface="editorial"] .cozy-pattern-layer:last-child {
-  border-bottom: 1px solid var(--border-subtle);
+:root .cozy-value-layer:first-child,
+:root .cozy-pattern-layer:first-child,
+[data-surface="editorial"] .cozy-value-layer:first-child,
+[data-surface="editorial"] .cozy-pattern-layer:first-child {
+  border-top: none;
 }
 
 :root .cozy-value-layer.cozy-value-primary,
@@ -2410,9 +2432,9 @@ body.flow-immersive .subapp-section.active {
   padding: 18px 0;
 }
 
-:root .cozy-bus-passenger-card:last-child,
-[data-surface="editorial"] .cozy-bus-passenger-card:last-child {
-  border-bottom: 1px solid var(--border-subtle);
+:root .cozy-bus-passenger-card:first-child,
+[data-surface="editorial"] .cozy-bus-passenger-card:first-child {
+  border-top: none;
 }
 
 :root .cozy-bus-passenger-card.is-loud,
@@ -2943,6 +2965,10 @@ body.flow-immersive .subapp-section.active {
   color: var(--text-primary);
 }
 
+.sos-option-block:first-child {
+  border-top: none;
+}
+
 .sos-option-block.sos-option-primary {
   border-left: 2px solid var(--sage-500);
   padding-left: 14px;
@@ -2977,8 +3003,9 @@ body.flow-immersive .subapp-section.active {
 }
 
 .toolkit-door-card .triage-card-top {
-  flex-wrap: wrap;
-  gap: 4px 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
 }
 
 .toolkit-door-count {
@@ -2994,9 +3021,7 @@ body.flow-immersive .subapp-section.active {
 }
 
 .toolkit-tabs-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 18px;
+  gap: 14px;
   margin-bottom: 16px;
 }
 
@@ -3078,9 +3103,9 @@ body.flow-immersive .subapp-section.active {
   padding: 16px 0;
 }
 
-:root .toolkit-row:last-child,
-[data-surface="editorial"] .toolkit-row:last-child {
-  border-bottom: 1px solid var(--border-subtle);
+:root .toolkit-row:first-child,
+[data-surface="editorial"] .toolkit-row:first-child {
+  border-top: none;
 }
 
 :root .toolkit-row:hover,
