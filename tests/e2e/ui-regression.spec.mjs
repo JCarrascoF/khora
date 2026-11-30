@@ -234,6 +234,69 @@ test.describe('Khōra Mobile UI & Swipe Regression', () => {
     await page.locator('[data-delete-checkin]').first().click({ force: true });
     await expect(page.locator('.cal-entry-card')).toHaveCount(0);
   });
+
+  test('mental-tangle 3-step flow works end-to-end on mobile without footer or horizontal overflow', async ({ page }) => {
+    const assertFooterFits = async (stepLabel) => {
+      const fit = await page.evaluate(() => {
+        const footer = document.querySelector('#mental-tangle-view .act-typeform-footer');
+        const fRect = footer.getBoundingClientRect();
+        const btns = Array.from(footer.querySelectorAll('button'));
+        return {
+          docOverflow: document.documentElement.scrollWidth > window.innerWidth,
+          btns: btns.map(b => {
+            const r = b.getBoundingClientRect();
+            return {
+              text: b.textContent.trim(),
+              withinLeft: r.left >= fRect.left - 1,
+              withinRight: r.right <= fRect.right + 1,
+              notTruncated: b.scrollWidth <= b.clientWidth + 1
+            };
+          })
+        };
+      });
+      expect(fit.docOverflow, `horizontal overflow on ${stepLabel}`).toBe(false);
+      for (const b of fit.btns) {
+        expect(b.withinLeft, `${stepLabel}: ${b.text} overflows left`).toBe(true);
+        expect(b.withinRight, `${stepLabel}: ${b.text} overflows right`).toBe(true);
+        expect(b.notTruncated, `${stepLabel}: ${b.text} truncated`).toBe(true);
+      }
+    };
+
+    await page.goto('/');
+    await page.locator('#home-view [data-go-view="mental-tangle"]').click();
+    await expect(page.locator('#mental-tangle-view')).toHaveClass(/active/);
+
+    // Step 1: Brain dump
+    await expect(page.locator('#tangle-brain-dump')).toBeVisible();
+    await assertFooterFits('step 1');
+    await page.locator('#tangle-brain-dump').fill('Se me junta la entrega del viernes con responder a mi hermano');
+    await page.locator('#btn-tangle-next-1').click();
+
+    // Step 2: Extract 1-3 threads
+    await expect(page.locator('.tangle-thread-input')).toHaveCount(1);
+    await assertFooterFits('step 2');
+    await page.locator('.tangle-thread-input').nth(0).fill('Entrega del viernes');
+    await page.locator('#btn-tangle-add-thread').click();
+    await expect(page.locator('.tangle-thread-input')).toHaveCount(2);
+    await page.locator('.tangle-thread-input').nth(1).fill('Responder a mi hermano');
+    await page.locator('#btn-tangle-save-2').click();
+
+    // Step 3: Re-read with air (raw dump collapsed by default, footer fits, actions work)
+    await expect(page.locator('#btn-tangle-rest')).toBeVisible();
+    await expect(page.locator('.tangle-raw-disclosure')).not.toHaveAttribute('open', '');
+    await assertFooterFits('step 3');
+
+    // Conscious pause action marks thread as paused
+    await page.locator('[data-tangle-action="pause"]').first().click();
+    await expect(page.locator('.tangle-status-pill.is-paused')).toBeVisible();
+
+    // Let it rest -> returns to Home; re-entering opens directly at Step 3
+    await page.locator('#btn-tangle-rest').click();
+    await expect(page.locator('#home-view')).toHaveClass(/active/);
+    await page.locator('#home-view [data-go-view="mental-tangle"]').click();
+    await expect(page.locator('.tangle-thread-card')).toHaveCount(2);
+    await expect(page.locator('#btn-tangle-rest')).toBeVisible();
+  });
 });
 
 test.describe('Khōra Desktop UI Regression', () => {

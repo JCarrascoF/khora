@@ -178,8 +178,8 @@ class AppController {
       'perfil-autobus': 'bus',
       'perfil-anclajes': 'anchors',
       'radar-patrones': 'patterns',
-      'insight': 'therapy',
-      'evolution': 'therapy',
+      'insight': 'calendar',
+      'evolution': 'calendar',
       'insight-terapia': 'therapy',
       'insight-historial': 'history',
       'insight-graficos': 'charts',
@@ -189,7 +189,10 @@ class AppController {
       'insight-calendario': 'calendar',
       'insight-calendar': 'calendar',
       'learn': 'readings',
-      'aprender': 'readings'
+      'aprender': 'readings',
+      'enredo': 'mental-tangle',
+      'marana': 'mental-tangle',
+      'desenredar': 'mental-tangle'
     };
 
     this.navGroups = {
@@ -198,6 +201,7 @@ class AppController {
         items: [
           { id:'home', icon:'', label:'Inicio' },
           { id:'act-space', icon:'', label:'Procesar Emoción' },
+          { id:'mental-tangle', icon:'', label:'Despejar la Maraña' },
           { id:'toolkit', icon:'', label:'Botiquín' },
           { id:'compass', icon:'', label:'Elegir qué Hacer' },
           { id:'false-peace', icon:'', label:'Acabo de Ceder' }
@@ -272,6 +276,7 @@ class AppController {
     if (window.espacioActApp) window.espacioActApp.init();
     if (window.radarPatronesApp) window.radarPatronesApp.init();
     if (window.brujulaValoresApp) window.brujulaValoresApp.init();
+    if (window.mentalTangleApp) window.mentalTangleApp.init();
     if (window.pildorasAnclajesApp) window.pildorasAnclajesApp.init();
     if (window.insightApp) window.insightApp.init();
     this.renderGuiaInicio();
@@ -286,7 +291,7 @@ class AppController {
     // Check url hash if present & support browser Back / Forward (hashchange)
     this.validViews = [
       'home', 'guide',
-      'act-space', 'toolkit', 'compass', 'false-peace', 'readings', 'pills-anchors',
+      'act-space', 'mental-tangle', 'toolkit', 'compass', 'false-peace', 'readings', 'pills-anchors',
       'values', 'bus', 'anchors', 'patterns',
       'therapy', 'calendar', 'history', 'charts'
     ];
@@ -691,7 +696,7 @@ class AppController {
     if (appFooter) {
       appFooter.hidden = sectionId !== 'home';
     }
-    const immersiveViews = new Set(['act-space', 'false-peace', 'compass']);
+    const immersiveViews = new Set(['act-space', 'false-peace', 'compass', 'mental-tangle']);
     if (!immersiveViews.has(sectionId)) {
       this.setFlowImmersive(false);
     }
@@ -783,6 +788,10 @@ class AppController {
       this.setFlowImmersive(true, { label: isEn ? 'Values Compass' : 'Brújula de Valores' });
       window.brujulaValoresApp.render();
       window.brujulaValoresApp.bindEvents();
+    } else if (sectionId === 'mental-tangle' && window.mentalTangleApp) {
+      const isEn = window.i18n?.getLang?.() === 'en';
+      this.setFlowImmersive(true, { label: isEn ? 'Untangle Mind' : 'Despejar la Maraña' });
+      window.mentalTangleApp.onEnterView();
     } else if (sectionId === 'pills-anchors' && window.pildorasAnclajesApp) {
       window.pildorasAnclajesApp.render();
       window.pildorasAnclajesApp.bindEvents();
@@ -853,6 +862,15 @@ class AppController {
         does: isEn
           ? 'Put what you feel into words, <span class="act-term" data-term="defusion">let go of the mental struggle</span>, and give <span class="act-term" data-term="aceptacion">your body a breather</span>.'
           : 'Pon en palabras lo que sientes, <span class="act-term" data-term="defusion">suelta la pelea mental</span> y dale un <span class="act-term" data-term="aceptacion">respiro a tu cuerpo</span>.'
+      },
+      {
+        view: 'mental-tangle',
+        primary: false,
+        icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10"/><path d="M4 12h16"/><path d="M4 17h7"/><circle cx="18" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>`,
+        title: 'Se me mezclan varios frentes',
+        does: isEn
+          ? 'Empty the noise, pull out <span class="act-term" data-term="defusion">1–3 threads</span>, and read them with air.'
+          : 'Vacía el ruido, saca <span class="act-term" data-term="defusion">1–3 hilos</span> y míralos con aire.'
       },
       {
         view: 'toolkit',
@@ -1329,6 +1347,10 @@ class AppController {
           {
             name: tr('Procesar Emoción (Espacio ACT)'),
             text: tr('úsalo cuando sientes una emoción intensa y tienes unos minutos para atravesarla en 7 pasos: bajar el ruido mental, notar el cuerpo y elegir un gesto con sentido.')
+          },
+          {
+            name: tr('Despejar la Maraña'),
+            text: tr('úsalo cuando se te cruzan varios frentes pendientes en la cabeza: vacía el ruido por escrito, extrae 1–3 hilos clave y reléelos con aire o déjalos en pausa consciente.')
           },
           {
             name: tr('Botiquín'),

@@ -19,6 +19,8 @@ class InsightApp {
     this.calendarYear = now.getFullYear();
     this.calendarMonth = now.getMonth();
     this.selectedCalendarDate = null;
+    this.showCalendarMonthPicker = false;
+    this.calendarPickerYear = this.calendarYear;
   }
 
   init() {
@@ -231,14 +233,39 @@ class InsightApp {
       </div>
     ` : '';
 
+    const monthShortEs = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    const monthShortEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const shortMonths = isEn ? monthShortEn : monthShortEs;
+    const pickerYear = Number.isInteger(this.calendarPickerYear) ? this.calendarPickerYear : year;
+
     return `
       <div class="cal-layout">
         <div class="card">
           <div class="cal-month-bar">
             <button type="button" class="btn-icon" id="btn-cal-prev-month" aria-label="${isEn ? 'Previous month' : 'Mes anterior'}">‹</button>
-            <strong class="cal-month-title">${monthTitle}</strong>
+            <button type="button" class="cal-month-title-btn" id="btn-cal-toggle-picker" aria-expanded="${this.showCalendarMonthPicker ? 'true' : 'false'}" aria-label="${isEn ? 'Choose month and year' : 'Elegir mes y año'}">
+              <strong class="cal-month-title">${monthTitle}</strong>
+              <span class="cal-month-chevron" aria-hidden="true">${this.showCalendarMonthPicker ? '▴' : '▾'}</span>
+            </button>
             <button type="button" class="btn-icon" id="btn-cal-next-month" aria-label="${isEn ? 'Next month' : 'Mes siguiente'}">›</button>
           </div>
+
+          ${this.showCalendarMonthPicker ? `
+            <div class="cal-month-picker" role="region" aria-label="${isEn ? 'Month and year selector' : 'Selector de mes y año'}">
+              <div class="cal-picker-year-row">
+                <button type="button" class="btn-icon" id="btn-cal-picker-prev-year" aria-label="${isEn ? 'Previous year' : 'Año anterior'}">‹</button>
+                <span class="cal-picker-year-label">${pickerYear}</span>
+                <button type="button" class="btn-icon" id="btn-cal-picker-next-year" aria-label="${isEn ? 'Next year' : 'Año siguiente'}">›</button>
+                <button type="button" class="btn-link-subtle cal-picker-today-btn" id="btn-cal-picker-today">${isEn ? 'Today' : 'Hoy'}</button>
+              </div>
+              <div class="cal-picker-months-grid">
+                ${shortMonths.map((label, idx) => {
+                  const isActive = pickerYear === year && idx === month;
+                  return `<button type="button" class="cal-picker-month-btn ${isActive ? 'is-active' : ''}" data-cal-pick-month="${idx}">${label}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
 
           <div class="cal-weekdays">
             ${weekdays.map(w => `<span>${w}</span>`).join('')}
@@ -1390,8 +1417,73 @@ class InsightApp {
       } else {
         this.calendarMonth += 1;
       }
+      this.calendarPickerYear = this.calendarYear;
       this.render();
       this.bindEvents();
+    });
+
+    document.getElementById('btn-cal-toggle-picker')?.addEventListener('click', () => {
+      this.showCalendarMonthPicker = !this.showCalendarMonthPicker;
+      if (this.showCalendarMonthPicker) {
+        this.calendarPickerYear = this.calendarYear;
+      }
+      this.render();
+      this.bindEvents();
+    });
+
+    document.getElementById('btn-cal-picker-prev-year')?.addEventListener('click', () => {
+      this.calendarPickerYear -= 1;
+      this.render();
+      this.bindEvents();
+    });
+
+    document.getElementById('btn-cal-picker-next-year')?.addEventListener('click', () => {
+      this.calendarPickerYear += 1;
+      this.render();
+      this.bindEvents();
+    });
+
+    document.getElementById('btn-cal-picker-today')?.addEventListener('click', () => {
+      const now = new Date();
+      this.calendarYear = now.getFullYear();
+      this.calendarMonth = now.getMonth();
+      this.calendarPickerYear = this.calendarYear;
+      this.selectedCalendarDate = window.stateManager?.formatLocalDateKey?.() || null;
+      this.showCalendarMonthPicker = false;
+      this.render();
+      this.bindEvents();
+    });
+
+    if (this._calPickerOutsideHandler) {
+      document.removeEventListener('click', this._calPickerOutsideHandler);
+      this._calPickerOutsideHandler = null;
+    }
+    if (this.showCalendarMonthPicker) {
+      this._calPickerOutsideHandler = (e) => {
+        const target = e.target;
+        if (target?.closest?.('.cal-month-picker') || target?.closest?.('#btn-cal-toggle-picker')) return;
+        this.showCalendarMonthPicker = false;
+        this.render();
+        this.bindEvents();
+      };
+      setTimeout(() => {
+        if (this._calPickerOutsideHandler) {
+          document.addEventListener('click', this._calPickerOutsideHandler);
+        }
+      }, 0);
+    }
+
+    document.querySelectorAll('[data-cal-pick-month]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pickedMonth = Number(btn.dataset.calPickMonth);
+        if (!Number.isNaN(pickedMonth)) {
+          this.calendarYear = this.calendarPickerYear;
+          this.calendarMonth = pickedMonth;
+          this.showCalendarMonthPicker = false;
+          this.render();
+          this.bindEvents();
+        }
+      });
     });
 
     document.querySelectorAll('[data-cal-date]').forEach(btn => {

@@ -137,6 +137,8 @@ test('AppController resolves English routes and backward-compatible Spanish alia
     ['brujula-valores', 'compass'],
     ['radar-patrones', 'patterns'],
     ['insight-terapia', 'therapy'],
+    ['insight', 'calendar'],
+    ['evolution', 'calendar'],
     ['insight-historial', 'history'],
     ['insight-graficos', 'charts'],
     ['insight-actividad', 'calendar'],
