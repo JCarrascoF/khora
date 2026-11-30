@@ -1332,12 +1332,18 @@ blockquote {
   box-shadow: none;
 }
 
-/* Toast Notifications */
+/* Subtle Bottom Pill Notifications (Editorial & Lino) */
 .toast {
-  background-color: var(--text-primary);
-  color: var(--bg-primary);
-  border-radius: var(--radius-md);
+  background-color: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
   box-shadow: none;
+}
+
+[data-surface="lino"] .toast {
+  background-color: var(--bg-surface);
+  border-color: var(--border-subtle);
 }
 
 /* Immersive Crisis ACT Mode */

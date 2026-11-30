@@ -1821,27 +1821,39 @@ class AppController {
     }
   }
 
-  // Toast System
-  showToast(message) {
+  // Subtle Bottom Pill Notification System (replaces top popups)
+  showToast(message, { type } = {}) {
     const container = document.getElementById('toast-container');
     if (!container) return;
 
     const localizedMsg = window.i18n?.translateText ? window.i18n.translateText(message) : message;
-    const toast = document.createElement('div');
-    toast.className = 'toast';
-    toast.innerHTML = `
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-      <span>${localizedMsg}</span>
-    `;
+    const resolvedType = type || (/no se pudo|incorrect|inv[aá]lid|error|escribe|elige|por favor|nombra|completa|primero/i.test(message) ? 'warn' : 'ok');
 
+    // Keep only the latest subtle pill so notifications never stack over the UI
+    container.innerHTML = '';
+
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${resolvedType}`;
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+
+    const dot = document.createElement('span');
+    dot.className = 'toast-dot';
+    dot.setAttribute('aria-hidden', 'true');
+
+    const text = document.createElement('span');
+    text.textContent = localizedMsg;
+
+    toast.appendChild(dot);
+    toast.appendChild(text);
     container.appendChild(toast);
 
     setTimeout(() => {
       toast.style.opacity = '0';
-      toast.style.transform = 'translateY(-10px)';
-      toast.style.transition = 'all 0.3s ease';
-      setTimeout(() => toast.remove(), 300);
-    }, 3200);
+      toast.style.transform = 'translateY(8px)';
+      toast.style.transition = 'opacity 0.24s ease, transform 0.24s ease';
+      setTimeout(() => toast.remove(), 260);
+    }, 2800);
   }
 
   // Unified Contextual Help & ACT Glossary Triggers (.act-term -> #help-drawer)

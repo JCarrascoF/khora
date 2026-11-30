@@ -442,8 +442,7 @@ class BrujulaValoresApp {
     document.getElementById('btn-compass-next-3')?.addEventListener('click', () => {
       const valText = this.formData.selectedValue?.trim();
       if (!valText) {
-        window.app?.showToast('Escribe o elige el valor que guía tu respuesta');
-        document.getElementById('compass-custom-value')?.focus?.();
+        window.KhoraUI?.showInlineHint?.(document.getElementById('compass-custom-value'), 'Escribe o elige el valor que guía tu respuesta');
         return;
       }
       this.setStep(4);
@@ -491,13 +490,11 @@ class BrujulaValoresApp {
       const valText = this.formData.selectedValue?.trim();
       const actionText = this.formData.keyAction?.trim();
       if (!valText) {
-        window.app?.showToast('Escribe o elige el valor que guía tu respuesta');
-        document.getElementById('compass-custom-value')?.focus?.();
+        window.KhoraUI?.showInlineHint?.(document.getElementById('compass-custom-value'), 'Escribe o elige el valor que guía tu respuesta');
         return;
       }
       if (!actionText) {
-        window.app?.showToast('Escribe o elige una micro-acción concreta');
-        document.getElementById('compass-key-action')?.focus?.();
+        window.KhoraUI?.showInlineHint?.(document.getElementById('compass-key-action'), 'Escribe o elige una micro-acción concreta');
         return;
       }
       this.formData.selectedValue = valText;
