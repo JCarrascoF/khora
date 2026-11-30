@@ -218,6 +218,96 @@ async function main() {
     }
   }
 
+  // 6. Verify editorial serif hierarchy covers required heading selectors (including typeform step headers)
+  const serifSelectors = new Set();
+  const surfacesCssNoComments = surfacesCss.replace(/\/\*[\s\S]*?\*\//g, '');
+  const serifRuleRe = /([^{}]+)\{([^{}]*font-family:\s*var\(--font-serif\)[^{}]*)\}/g;
+  for (const m of surfacesCssNoComments.matchAll(serifRuleRe)) {
+    for (const part of m[1].split(',')) {
+      const normalized = part.trim().replace(/\s+/g, ' ');
+      if (normalized) serifSelectors.add(normalized);
+    }
+  }
+  const requiredSerifSelectors = [
+    '.brand-title-group h1',
+    '.card-title',
+    '.triage-card-title',
+    '.cozy-home-heading',
+    '.modal-card h2',
+    '.modal-card h3',
+    '.act-step-question',
+    '.act-step-title'
+  ];
+  for (const sel of requiredSerifSelectors) {
+    if (!serifSelectors.has(sel)) {
+      console.error(`  ❌ [surfaces.css] El encabezado '${sel}' falta en la jerarquía editorial (--font-serif).`);
+      errors++;
+    }
+  }
+
+  // Ensure every <h1..h3> in JS uses a serif-covered class (unless inside a serif parent container)
+  for (const jsFile of jsFiles) {
+    const headingRe = /<h([1-3])([^>]*)>/g;
+    for (const m of jsFile.content.matchAll(headingRe)) {
+      const attrs = m[2] || '';
+      if (/style="[^"]*font-weight\s*:/.test(attrs)) {
+        console.error(`  ❌ [${jsFile.name}] Encabezado <h${m[1]}> usa font-weight inline; respeta el peso editorial de surfaces.css.`);
+        errors++;
+      }
+      const classMatch = attrs.match(/class="([^"]+)"/);
+      const classes = classMatch ? classMatch[1].split(/\s+/).map(c => `.${c}`) : [];
+      if (classes.some(c => serifSelectors.has(c))) continue;
+      const before = jsFile.content.slice(Math.max(0, m.index - 500), m.index);
+      const insideSerifParent = /class="[^"]*\b(privacy-lock-card|modal-card|brand-title-group)\b/.test(before);
+      if (!insideSerifParent) {
+        console.error(`  ❌ [${jsFile.name}] Encabezado <h${m[1]}${attrs}> no usa ninguna clase con --font-serif en surfaces.css.`);
+        errors++;
+      }
+    }
+  }
+
+  // 7. Verify list dividers only appear between items (no outer top/bottom border on first/last item)
+  const lastChildBorderRe = /([^{}]*:last-child[^{}]*)\{[^}]*border-bottom:\s*([^;{}]+)/g;
+  for (const m of surfacesCssNoComments.matchAll(lastChildBorderRe)) {
+    const val = m[2].trim();
+    if (!/^(none|0(px)?)$/i.test(val)) {
+      console.error(`  ❌ [surfaces.css] '${m[1].trim()}' añade border-bottom (${val}) al último elemento; los separadores de lista van solo entre ítems.`);
+      errors++;
+    }
+  }
+  const firstChildBorderRe = /([^{}]*:first-child[^{}]*)\{[^}]*border-top:\s*([^;{}]+)/g;
+  for (const m of surfacesCssNoComments.matchAll(firstChildBorderRe)) {
+    const val = m[2].trim();
+    if (!/^(none|0(px)?)$/i.test(val)) {
+      console.error(`  ❌ [surfaces.css] '${m[1].trim()}' añade border-top (${val}) al primer elemento; los separadores de lista van solo entre ítems.`);
+      errors++;
+    }
+  }
+  const listRowSelectors = [
+    '.toolkit-row',
+    '.triage-calm-item',
+    '.cozy-value-layer',
+    '.cozy-pattern-layer',
+    '.cozy-bus-passenger-card',
+    '.sos-option-block',
+    '.cal-entry-card'
+  ];
+  for (const sel of listRowSelectors) {
+    const escaped = sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const hasFirstChildNone = new RegExp(`${escaped}:first-child[^{]*\\{[^}]*border-top:\\s*none`).test(surfacesCssNoComments);
+    if (!hasFirstChildNone) {
+      console.error(`  ❌ [surfaces.css] '${sel}' debe ocultar border-top en :first-child para no añadir separador superior al primer ítem.`);
+      errors++;
+    }
+  }
+
+  // 8. Verify underlined tab bars never wrap to multiple lines
+  const tabWrapRe = /([^{}]*tabs-bar[^{}]*)\{[^}]*flex-wrap:\s*wrap\b/g;
+  for (const m of surfacesCssNoComments.matchAll(tabWrapRe)) {
+    console.error(`  ❌ [surfaces.css] '${m[1].trim()}' usa flex-wrap: wrap; las barras de pestañas deben mantenerse en una línea con overflow-x: auto.`);
+    errors++;
+  }
+
   console.log(`\nResumen:`);
   console.log(`  - Pantallas registradas: ${catalog.screens?.length || 0}`);
   console.log(`  - Modales registrados: ${catalog.modals?.length || 0}`);

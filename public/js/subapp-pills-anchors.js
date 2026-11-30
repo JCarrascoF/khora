@@ -650,7 +650,7 @@ class PildorasAnclajesApp {
           <div style="margin-bottom: 10px;">
             <span class="cozy-meta-tag">${pill.categoryLabel}</span>
           </div>
-          <h2 style="font-size: 1.45rem; font-weight: 800; color: var(--text-primary); margin: 0 0 18px; line-height: 1.3;">
+          <h2 class="card-title" style="font-size: 1.45rem; margin: 0 0 18px; line-height: 1.3;">
             ${pill.title}
           </h2>
 
@@ -775,7 +775,7 @@ class PildorasAnclajesApp {
           </button>
         </div>
 
-        <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 12px;">Etiquetas Desmontadas (${savedItems.length})</h3>
+        <h3 class="card-title" style="font-size: 1.05rem; margin-bottom: 12px;">Etiquetas Desmontadas (${savedItems.length})</h3>
         ${savedItems.length === 0 ? `
           <div style="text-align: center; padding: 18px; color: var(--text-muted); font-size: 0.86rem;">
             Aún no has desmontado ninguna etiqueta. Toca un ejemplo arriba para probar en 30 segundos.
@@ -868,7 +868,7 @@ class PildorasAnclajesApp {
           </button>
         </div>
 
-        <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 12px;">Pivotes Registrados (${savedPivots.length})</h3>
+        <h3 class="card-title" style="font-size: 1.05rem; margin-bottom: 12px;">Pivotes Registrados (${savedPivots.length})</h3>
         ${savedPivots.length === 0 ? `
           <div style="text-align: center; padding: 18px; color: var(--text-muted); font-size: 0.86rem;">
             Aún no has guardado ningún pivote. Toca un ejemplo arriba para adaptarlo rápido.
@@ -2363,7 +2363,7 @@ class PildorasAnclajesApp {
         </button>
       </div>
 
-      <h2 style="font-size: 1.3rem; font-weight: 800; color: var(--text-primary); margin-bottom: 16px; line-height: 1.3;">
+      <h2 class="card-title" style="font-size: 1.3rem; margin-bottom: 16px; line-height: 1.3;">
         ${pill.title}
       </h2>
 

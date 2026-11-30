@@ -261,6 +261,92 @@ test('showToast keeps only the latest pill and preserves the PWA update toast', 
   assert.equal(warnPill.classList.contains('toast-warn'), true, 'error-ish message must map to toast-warn');
 });
 
+test('showPwaUpdateToast keeps actions together, dismisses on close click, and styles prevent wrapping', async () => {
+  const noop = () => {};
+  const listeners = new Map();
+  const makeBtn = (id) => ({
+    id,
+    disabled: false,
+    textContent: '',
+    addEventListener(evt, fn) { listeners.set(`${id}:${evt}`, fn); }
+  });
+  const applyBtn = makeBtn('btn-pwa-apply-update');
+  const dismissBtn = makeBtn('btn-pwa-dismiss-update');
+  const container = {
+    children: [],
+    appendChild(el) { this.children.push(el); return el; }
+  };
+  const toastEl = {
+    id: '',
+    className: '',
+    innerHTML: '',
+    attrs: {},
+    setAttribute(k, v) { this.attrs[k] = v; },
+    querySelector(sel) {
+      if (sel === '#btn-pwa-apply-update') return applyBtn;
+      if (sel === '#btn-pwa-dismiss-update') return dismissBtn;
+      return null;
+    },
+    remove() {
+      container.children = container.children.filter((c) => c !== this);
+    }
+  };
+
+  const sandbox = {
+    window: { KhoraAppSettingsMixin: {}, KhoraAppHelpMixin: {}, pildorasAnclajesApp: { stopTrickTimer: noop } },
+    document: {
+      addEventListener: noop,
+      getElementById: (id) => {
+        if (id === 'toast-container') return container;
+        if (id === 'pwa-update-toast' && container.children.includes(toastEl)) return toastEl;
+        return null;
+      },
+      createElement: () => toastEl
+    },
+    setTimeout: () => {},
+    console
+  };
+  sandbox.window.window = sandbox.window;
+  sandbox.globalThis = sandbox;
+
+  vm.runInNewContext(`${appJsSrc}\n;globalThis.__AppController = AppController;`, sandbox);
+  const controller = new sandbox.__AppController();
+
+  let posted = null;
+  const reg = { waiting: { postMessage: (msg) => { posted = msg; } } };
+  controller.showPwaUpdateToast(reg);
+
+  assert.equal(container.children.length, 1);
+  assert.equal(toastEl.className, 'toast toast-update');
+  assert.match(toastEl.innerHTML, /class="toast-update-text"/);
+  assert.match(toastEl.innerHTML, /class="toast-update-actions"[\s\S]*id="btn-pwa-apply-update"[\s\S]*id="btn-pwa-dismiss-update"/);
+
+  // Dismiss button must work immediately without clicking Actualizar first
+  const onDismiss = listeners.get('btn-pwa-dismiss-update:click');
+  assert.equal(typeof onDismiss, 'function', 'dismiss button must have click listener on initial render');
+  onDismiss();
+  assert.equal(container.children.length, 0, 'clicking dismiss must remove the update toast');
+
+  // Re-show and verify apply button triggers SKIP_WAITING
+  controller.showPwaUpdateToast(reg);
+  const onApply = listeners.get('btn-pwa-apply-update:click');
+  assert.equal(typeof onApply, 'function');
+  onApply();
+  await Promise.resolve();
+  assert.equal(applyBtn.disabled, true);
+  assert.equal(applyBtn.textContent, 'Actualizando…');
+  assert.equal(posted?.type, 'SKIP_WAITING');
+
+  // CSS invariants: update toast must not wrap or use pill radius-full, and actions must not shrink
+  const stylesCss = fs.readFileSync(path.join(ROOT_DIR, 'public', 'css', 'styles.css'), 'utf8');
+  const updateRule = stylesCss.match(/\.toast\.toast-update\s*\{([^}]*)\}/)?.[1] || '';
+  assert.match(updateRule, /flex-wrap:\s*nowrap/);
+  assert.match(updateRule, /border-radius:\s*var\(--radius-lg\)/);
+  assert.doesNotMatch(updateRule, /border-radius:\s*var\(--radius-full\)/);
+  const actionsRule = stylesCss.match(/\.toast-update-actions\s*\{([^}]*)\}/)?.[1] || '';
+  assert.match(actionsRule, /flex-shrink:\s*0/);
+});
+
 test('All JS modals route through openModal/closeModal without stray setModalSize calls', () => {
   const jsDir = path.join(ROOT_DIR, 'public', 'js');
   const jsFiles = fs.readdirSync(jsDir).filter((f) => f.endsWith('.js'));
