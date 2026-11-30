@@ -283,7 +283,7 @@ blockquote {
   }
 
   [data-surface="lino"] .context-subnav {
-    background-color: var(--bg-primary);
+    background-color: var(--bg-surface);
     border-bottom-color: var(--border-subtle);
   }
 
@@ -1335,7 +1335,7 @@ blockquote {
   background-color: var(--bg-surface-elevated);
   color: var(--text-primary);
   border: 1px solid var(--border-subtle);
-  border-radius: 18px;
+  border-radius: var(--radius-full);
   box-shadow: none;
 }
 
@@ -1452,7 +1452,7 @@ body.flow-immersive .subapp-section.active {
   }
 
   [data-surface="lino"] body.flow-immersive .act-typeform-topbar {
-    background-color: var(--bg-primary);
+    background-color: var(--bg-surface);
     border-bottom-color: var(--border-subtle);
   }
 

@@ -1786,7 +1786,7 @@ button.breathing-orb {
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
   padding: 8px 16px;
-  border-radius: 18px;
+  border-radius: var(--radius-full);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
   font-size: 0.83rem;
   font-weight: 500;
