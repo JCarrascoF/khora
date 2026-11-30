@@ -130,10 +130,6 @@ blockquote {
 }
 
 /* Calm Navigation Tabs */
-.pwa-top-cap {
-  display: none;
-}
-
 .app-nav {
   background-color: var(--bg-primary);
   border-top: 1px solid var(--border-subtle);
@@ -142,7 +138,7 @@ blockquote {
 
 @media (max-width: 767px) {
   :root {
-    --mobile-top-gap: 12px;
+    --mobile-top-gap: 22px;
     --mobile-top-offset: calc(env(safe-area-inset-top) + var(--mobile-top-gap));
     --mobile-subnav-bar-height: 38px;
     --mobile-typeform-bar-height: 54px;
@@ -151,22 +147,6 @@ blockquote {
     --mobile-dock-padding: 6px 10px;
     --mobile-dock-radius: 30px;
     --mobile-dock-btn-height: 46px;
-  }
-
-  .pwa-top-cap {
-    display: block;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: max(12px, env(safe-area-inset-top));
-    background-color: var(--bg-primary);
-    z-index: var(--z-statusbar);
-    pointer-events: none;
-  }
-
-  [data-surface="lino"] .pwa-top-cap {
-    background-color: var(--bg-primary);
   }
 
   body::after {
