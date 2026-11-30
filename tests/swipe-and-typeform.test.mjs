@@ -348,3 +348,18 @@ test('AppController setFlowImmersive/exitFlowImmersive and app-settings dev relo
   assert.match(settingsSrc, /id="btn-dev-force-reload"/);
   assert.match(settingsSrc, /this\._forceDevReload\?\.\(\{ clearCaches: true \}\)/);
 });
+
+test('Mobile PWA top-edge contract avoids top blur and unifies TOP offset across screens', () => {
+  const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'public', 'index.html'), 'utf8');
+  const surfacesCss = fs.readFileSync(path.join(ROOT_DIR, 'public', 'css', 'surfaces.css'), 'utf8');
+
+  assert.match(indexHtml, /<meta name="apple-mobile-web-app-status-bar-style" content="default">/);
+  assert.match(indexHtml, /<div class="pwa-top-cap" aria-hidden="true"><\/div>/);
+
+  assert.doesNotMatch(surfacesCss, /body::before\s*\{/);
+  assert.match(surfacesCss, /--mobile-top-offset:\s*calc\(env\(safe-area-inset-top\)\s*\+\s*var\(--mobile-top-gap\)\)/);
+  assert.match(surfacesCss, /\.pwa-top-cap\s*\{[\s\S]*?position:\s*fixed;[\s\S]*?top:\s*0;[\s\S]*?background-color:\s*var\(--bg-primary\);/);
+  assert.match(surfacesCss, /\.context-subnav\s*\{[\s\S]*?position:\s*fixed;[\s\S]*?top:\s*0;[\s\S]*?background-color:\s*var\(--bg-primary\);/);
+  assert.doesNotMatch(surfacesCss, /\.context-subnav\s*\{[^}]*position:\s*sticky/);
+  assert.match(surfacesCss, /body\.flow-immersive \.act-typeform-topbar\s*\{[\s\S]*?position:\s*fixed;[\s\S]*?top:\s*0;[\s\S]*?background-color:\s*var\(--bg-primary\);/);
+});
