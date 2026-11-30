@@ -429,7 +429,7 @@ class RadarPatronesApp {
       const expText = document.getElementById('pat-exp')?.value?.trim();
 
       if (!title) {
-        window.app?.showToast('Por favor dale un nombre al patrón');
+        window.KhoraUI?.showInlineHint?.(document.getElementById('pat-title'), 'Por favor dale un nombre al patrón');
         return;
       }
 
@@ -489,9 +489,10 @@ class RadarPatronesApp {
     document.getElementById('btn-modal-cancel')?.addEventListener('click', closeModal);
 
     document.getElementById('btn-modal-save-exp')?.addEventListener('click', () => {
-      const text = document.getElementById('edit-exp-text')?.value?.trim();
+      const expEl = document.getElementById('edit-exp-text');
+      const text = expEl?.value?.trim();
       if (!text) {
-        window.app?.showToast('Por favor describe el experimento');
+        window.KhoraUI?.showInlineHint?.(expEl, 'Por favor describe el experimento');
         return;
       }
 

@@ -73,6 +73,20 @@
   --motion-nav-distance: 24px;
   --motion-fade-duration: 0.3s;
   --motion-fade-ease: ease-out;
+
+  /* Layout & Surface Norms */
+  --page-gutter: 20px;
+  --modal-top-offset: clamp(20px, 6dvh, 56px);
+  --blur-surface: 14px;
+
+  /* Z-index Layering Scale */
+  --z-edge-fade: 34;
+  --z-nav: 35;
+  --z-statusbar: 36;
+  --z-header: 40;
+  --z-modal-overlay: 50;
+  --z-toast: 1100;
+  --z-splash: 9999;
 }
 
 /* Dark Mode — Avena y Arcilla (Nogal / Cacao profundo) */

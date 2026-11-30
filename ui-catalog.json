@@ -17,7 +17,9 @@
       "renderTypeformShell": "renderTypeformShell({ currentStep, totalSteps, steps, navAriaLabel, backId, backLabel, bodyId, stepHtml, footerHtml, compact }) -> Shell inmersivo paso a paso (topbar con salir, progreso, pills/dropdown, stage animado y footerHtml fuera del stage); combinar con app.setFlowImmersive(true, { onExit, label }).",
       "renderActionBar": "renderActionBar({ prevId, prevLabel, nextId, nextLabel, nextIcon, extraHtml }) -> Barra inferior de acciones (Atrás / Continuar / Guardar).",
       "renderEmptyState": "renderEmptyState({ title, description, actionHtml }) -> Tarjeta de estado vacío accesible y uniforme.",
-      "renderInternalTabs": "renderInternalTabs({ tabs: [{id, label}], activeId, dataAttr }) -> Pestañas y selectores segmentados."
+      "renderInternalTabs": "renderInternalTabs({ tabs: [{id, label}], activeId, dataAttr }) -> Pestañas y selectores segmentados.",
+      "showInlineHint": "showInlineHint(targetEl, message, { type: 'warn'|'info'|'ok', insertAfter, focus }) -> Hint de validación/guía inline junto a un campo o paso; se limpia sola al editar/seleccionar. Sustituye toasts para validaciones de formulario.",
+      "clearInlineHint": "clearInlineHint(targetEl) -> Elimina el hint inline asociado al campo y su estado de invalidación suave."
     }
   },
   "surface_contract": {

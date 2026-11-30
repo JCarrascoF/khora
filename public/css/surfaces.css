@@ -138,11 +138,31 @@ blockquote {
 
 @media (max-width: 767px) {
   :root {
+    --mobile-top-gap: 14px;
     --mobile-dock-gap: max(14px, calc(env(safe-area-inset-bottom) - 12px));
     --mobile-dock-height: 60px;
     --mobile-dock-padding: 6px 10px;
     --mobile-dock-radius: 30px;
     --mobile-dock-btn-height: 46px;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: env(safe-area-inset-top);
+    background: linear-gradient(
+      to bottom,
+      var(--bg-primary) 0%,
+      color-mix(in srgb, var(--bg-primary) 88%, transparent) 78%,
+      transparent 100%
+    );
+    backdrop-filter: blur(var(--blur-surface));
+    -webkit-backdrop-filter: blur(var(--blur-surface));
+    z-index: var(--z-statusbar);
+    pointer-events: none;
   }
 
   body::after {
@@ -159,7 +179,7 @@ blockquote {
       color-mix(in srgb, var(--bg-primary) 80%, transparent) 72%,
       transparent 100%
     );
-    z-index: 34;
+    z-index: var(--z-edge-fade);
     pointer-events: none;
   }
 
@@ -253,37 +273,40 @@ blockquote {
 
 /* Contextual Sub-Navigation (Flat editorial text bar below nav) */
 .context-subnav {
-  padding: 12px 20px 0;
+  padding: 12px var(--page-gutter) 0;
+}
+
+.context-subnav.hidden + .app-main {
+  padding-top: var(--mobile-top-gap);
 }
 
 @media (max-width: 767px) {
-  body::before {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: calc(env(safe-area-inset-top) + 12px);
-    background-color: var(--bg-primary);
-    z-index: 35;
-    pointer-events: none;
-  }
-
   .app-container {
-    padding-top: calc(env(safe-area-inset-top) + 16px);
+    padding-top: calc(env(safe-area-inset-top) + var(--mobile-top-gap));
   }
 
   .context-subnav {
     position: sticky;
-    top: calc(env(safe-area-inset-top) + 12px);
-    z-index: 35;
-    background-color: var(--bg-primary);
-    padding-top: 20px;
-    padding-bottom: 8px;
+    top: env(safe-area-inset-top);
+    z-index: var(--z-nav);
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--bg-primary) 92%, transparent) 0%,
+      color-mix(in srgb, var(--bg-primary) 82%, transparent) 82%,
+      transparent 100%
+    );
+    backdrop-filter: blur(var(--blur-surface));
+    -webkit-backdrop-filter: blur(var(--blur-surface));
+    padding-top: var(--mobile-top-gap);
+    padding-bottom: 10px;
   }
 
   .context-subnav:not(.hidden) + .app-main {
-    padding-top: 12px;
+    padding-top: 8px;
+  }
+
+  .context-subnav.hidden + .app-main {
+    padding-top: var(--mobile-top-gap);
   }
 }
 
@@ -1309,12 +1332,18 @@ blockquote {
   box-shadow: none;
 }
 
-/* Toast Notifications */
+/* Subtle Bottom Pill Notifications (Editorial & Lino) */
 .toast {
-  background-color: var(--text-primary);
-  color: var(--bg-primary);
-  border-radius: var(--radius-md);
+  background-color: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
   box-shadow: none;
+}
+
+[data-surface="lino"] .toast {
+  background-color: var(--bg-surface);
+  border-color: var(--border-subtle);
 }
 
 /* Immersive Crisis ACT Mode */
@@ -1387,7 +1416,7 @@ body.flow-immersive .subapp-section.active {
   }
 
   body.flow-immersive .app-main {
-    padding-top: 12px;
+    padding-top: var(--mobile-top-gap);
     padding-bottom: 0;
   }
 
@@ -2716,14 +2745,14 @@ body.flow-immersive .subapp-section.active {
 .modal-overlay {
   align-items: flex-start;
   justify-content: center;
-  padding: calc(clamp(20px, 6dvh, 56px) + env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+  padding: calc(var(--modal-top-offset) + env(safe-area-inset-top)) var(--page-gutter) max(20px, env(safe-area-inset-bottom));
   overscroll-behavior: contain;
 }
 
 .modal-card {
   max-width: min(92vw, 680px);
   max-height: 88dvh;
-  max-height: min(88dvh, calc(100dvh - clamp(20px, 6dvh, 56px) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  max-height: min(88dvh, calc(100dvh - var(--modal-top-offset) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 28px 30px 24px;
@@ -2731,7 +2760,7 @@ body.flow-immersive .subapp-section.active {
 
 @media (max-width: 600px) {
   .modal-overlay {
-    padding: calc(clamp(20px, 6dvh, 56px) + env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+    padding: calc(var(--modal-top-offset) + env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
   }
 
   .modal-card {
@@ -2747,7 +2776,7 @@ body.flow-immersive .subapp-section.active {
 
 /* Keep Settings modal height steady across tab switches */
 .modal-card:has(#storage-mode-modal-root) {
-  min-height: min(620px, 80dvh, calc(100dvh - clamp(20px, 6dvh, 56px) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  min-height: min(620px, 80dvh, calc(100dvh - var(--modal-top-offset) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
   display: flex;
   flex-direction: column;
 }

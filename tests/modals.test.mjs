@@ -96,13 +96,13 @@ function loadAppController() {
 test('CSS anchors all #app-modal overlays consistently at the top over the app', () => {
   assert.match(
     stylesCss,
-    /\.modal-overlay\s*\{[^}]*align-items:\s*flex-start;[^}]*padding:\s*calc\(clamp\(20px,\s*6dvh,\s*56px\)\s*\+\s*env\(safe-area-inset-top\)\)/s,
-    'styles.css .modal-overlay must align flex-start with top safe-area clamp padding'
+    /\.modal-overlay\s*\{[^}]*align-items:\s*flex-start;[^}]*padding:\s*calc\(var\(--modal-top-offset\)\s*\+\s*env\(safe-area-inset-top\)\)/s,
+    'styles.css .modal-overlay must align flex-start with top safe-area --modal-top-offset padding'
   );
   assert.match(
     surfacesCss,
-    /\.modal-overlay\s*\{[^}]*align-items:\s*flex-start;[^}]*padding:\s*calc\(clamp\(20px,\s*6dvh,\s*56px\)\s*\+\s*env\(safe-area-inset-top\)\)/s,
-    'surfaces.css .modal-overlay must anchor all modals using the Settings top offset'
+    /\.modal-overlay\s*\{[^}]*align-items:\s*flex-start;[^}]*padding:\s*calc\(var\(--modal-top-offset\)\s*\+\s*env\(safe-area-inset-top\)\)/s,
+    'surfaces.css .modal-overlay must anchor all modals using --modal-top-offset'
   );
 
   assert.equal(
@@ -191,6 +191,74 @@ test('AppController modal lifecycle manages sizes, scroll reset timing, and clea
   assert.equal(scrollEvents[0].modalActive, true, 'closeModal must reset scrollTop before hiding modal');
   assert.equal(getStopTrickTimerCalls(), 1);
   assert.equal(controller.closeModal(), false);
+});
+
+test('showToast keeps only the latest pill and preserves the PWA update toast', () => {
+  const noop = () => {};
+  const makeToastEl = () => ({
+    classList: createClassList(),
+    get className() { return this.classList.values().join(' '); },
+    set className(val) {
+      this.classList.remove(...this.classList.values());
+      String(val || '').split(/\s+/).filter(Boolean).forEach((c) => this.classList.add(c));
+    },
+    style: {},
+    attrs: {},
+    setAttribute(k, v) { this.attrs[k] = v; },
+    remove() {},
+    appendChild(child) { this.children = this.children || []; this.children.push(child); return child; }
+  });
+  const container = {
+    children: [],
+    querySelectorAll(sel) {
+      if (sel === '.toast:not(#pwa-update-toast)') {
+        const removed = this.children.filter((el) => el.classList?.contains?.('toast') && el.id !== 'pwa-update-toast');
+        this.children = this.children.filter((el) => !removed.includes(el));
+        return removed;
+      }
+      return [];
+    },
+    appendChild(el) { this.children.push(el); return el; },
+    remove() {}
+  };
+  const sandbox = {
+    window: { KhoraAppSettingsMixin: {}, KhoraAppHelpMixin: {}, pildorasAnclajesApp: { stopTrickTimer: noop } },
+    document: {
+      addEventListener: noop,
+      getElementById: (id) => (id === 'toast-container' ? container : null),
+      createElement: () => makeToastEl()
+    },
+    setTimeout: () => {},
+    console
+  };
+  sandbox.window.window = sandbox.window;
+  sandbox.globalThis = sandbox;
+
+  vm.runInNewContext(`${appJsSrc}\n;globalThis.__AppController = AppController;`, sandbox);
+  const controller = new sandbox.__AppController();
+
+  // PWA update toast lives in the same container and must never be cleared by showToast
+  const pwaToast = makeToastEl();
+  pwaToast.id = 'pwa-update-toast';
+  pwaToast.classList.add('toast');
+  container.children.push(pwaToast);
+
+  // A previous normal pill is stacked, then a new one is fired
+  const oldPill = makeToastEl();
+  oldPill.classList.add('toast');
+  container.children.push(oldPill);
+
+  controller.showToast('Se guardó correctamente');
+  assert.equal(container.children.length, 2, 'previous pill must be removed, PWA toast and new pill must remain');
+  assert.ok(container.children.includes(pwaToast), 'PWA update toast must survive showToast');
+  const newPill = container.children[container.children.length - 1];
+  assert.equal(newPill.classList.contains('toast-ok'), true, 'positive message must map to toast-ok');
+
+  controller.showToast('No se pudo guardar');
+  assert.equal(container.children.length, 2, 'previous pill must be removed again');
+  assert.ok(container.children.includes(pwaToast), 'PWA update toast must survive repeated showToast');
+  const warnPill = container.children[container.children.length - 1];
+  assert.equal(warnPill.classList.contains('toast-warn'), true, 'error-ish message must map to toast-warn');
 });
 
 test('All JS modals route through openModal/closeModal without stray setModalSize calls', () => {

@@ -524,6 +524,54 @@
           restore();
         }, resetMs);
       }
+    },
+
+    /**
+     * Shows a calm inline validation/guidance hint next to a form field or step container,
+     * clearing automatically when the user edits or selects.
+     * @param {HTMLElement | null} targetEl
+     * @param {string} message
+     * @param {{ type?: 'warn' | 'info' | 'ok', insertAfter?: HTMLElement | null, focus?: boolean }} [options]
+     */
+    showInlineHint(targetEl, message, { type = 'warn', insertAfter = null, focus = false } = {}) {
+      if (!targetEl) return;
+      const anchor = insertAfter || targetEl;
+      const parent = anchor.parentElement;
+      if (!parent) return;
+
+      const localized = window.i18n?.translateText ? window.i18n.translateText(message) : message;
+      let hintEl = parent.querySelector(':scope > .khora-inline-hint');
+      if (!hintEl) {
+        hintEl = document.createElement('p');
+        hintEl.className = 'khora-inline-hint';
+        hintEl.setAttribute('role', 'status');
+        hintEl.setAttribute('aria-live', 'polite');
+        anchor.insertAdjacentElement('afterend', hintEl);
+      }
+      hintEl.dataset.hintType = type;
+      hintEl.textContent = localized;
+
+      if (type === 'warn' && (targetEl.matches?.('input, textarea, select') || targetEl.isContentEditable)) {
+        targetEl.classList.add('is-invalid-soft');
+      }
+      if (focus && typeof targetEl.focus === 'function') {
+        targetEl.focus();
+      }
+
+      if (!targetEl.dataset.inlineHintBound) {
+        targetEl.dataset.inlineHintBound = '1';
+        const clear = () => this.clearInlineHint(targetEl);
+        targetEl.addEventListener('input', clear, { once: true });
+        targetEl.addEventListener('change', clear, { once: true });
+      }
+    },
+
+    clearInlineHint(targetEl) {
+      if (!targetEl) return;
+      targetEl.classList.remove('is-invalid-soft');
+      delete targetEl.dataset.inlineHintBound;
+      const hintEl = targetEl.parentElement?.querySelector(':scope > .khora-inline-hint');
+      if (hintEl) hintEl.remove();
     }
   });
 
