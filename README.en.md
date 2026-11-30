@@ -8,11 +8,11 @@
 
 # Khōra
 
-**A private, quiet personal refuge to support you day to day through Acceptance and Commitment Therapy (ACT).**
+**A private, quiet mobile app (PWA) to support you day to day through Acceptance and Commitment Therapy (ACT).**
 
 [![Open app](https://img.shields.io/badge/%E2%9C%A8_Try_Kh%C5%8Dra-khora--act.pages.dev-C47C61?style=flat)](https://khora-act.pages.dev/)
 [![Privacy](https://img.shields.io/badge/Privacy-100%25_Local_%C2%B7_AES--256-6B7F73?style=flat)](#privacy)
-[![PWA](https://img.shields.io/badge/App-Web_%C2%B7_iOS_%C2%B7_Android-85776B?style=flat)](#mobile)
+[![PWA](https://img.shields.io/badge/PWA-Mobile_(iOS_%C2%B7_Android)-85776B?style=flat)](#install)
 [![License: MIT](https://img.shields.io/badge/License-MIT-A39585?style=flat)](./LICENSE)
 
 <p>
@@ -21,9 +21,9 @@
 
 <a href="https://khora-act.pages.dev/">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/hero-en-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/hero-en-light.png" />
-    <img src="./docs/assets/hero-en-light.png" alt="Khōra main home screen in light and dark mode" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/mobile-home-en-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/mobile-home-en-light.png" />
+    <img src="./docs/assets/mobile-home-en-light.png" alt="Khōra main home screen on mobile (light and dark mode)" width="270" />
   </picture>
 </a>
 
@@ -33,12 +33,31 @@
 
 ## 🌿 What is Khōra?
 
-In Greek philosophy, *khōra* means **“the space that holds without judging.”**
+In classical Greek philosophy (Plato’s *Timaeus*), *khōra* is **“the neutral receptacle or space that gives room”** for forms to come into being, without imposing qualities of its own.
 
-**Khōra** was built around that idea: a calm place to pause when your mind is racing, put words to what you feel (fear, guilt, anxiety, urges to cave), turn down the volume on rumination, and remember where you want to walk according to your **values** — with zero ads, zero social feeds, zero guilt-inducing streaks, and without your entries ever leaving your device.
+Inspired by that metaphor, **Khōra** was built as a calm, judgment-free space: a mobile app for your pocket to pause when your mind is racing, put words to what you feel (fear, guilt, anxiety, urges to cave), turn down the volume on rumination, and remember where you want to walk according to your **values** — with zero ads, zero social feeds, zero guilt-inducing streaks, and without your entries ever leaving your phone.
+
+> [!IMPORTANT]
+> **Designed as a PWA (not for use in a browser tab).**
+> While you can open [khora-act.pages.dev](https://khora-act.pages.dev/) in your browser to look around and try it out, **nothing written in a regular browser tab will be reliably saved**: there is no backend server or cloud account, temporary tab storage is isolated from the installed app, and mobile browsers (especially Safari on iOS) can wipe inactive tab data.
+> **Install it to your Home Screen first** and always open it from its app icon before writing any personal entries.
+
+<a id="install"></a>
+
+## 📲 How to install it on your phone (no app store)
+
+Khōra is a Progressive Web App (**PWA**): once added to your Home Screen, it runs full-screen, offline, and with its own private local storage.
+
+* **On iPhone / iPad (Safari):**
+  1. Open [khora-act.pages.dev](https://khora-act.pages.dev/) in **Safari**.
+  2. Tap **Share** (⬆️) and choose **“Add to Home Screen”**.
+  3. **Close Safari and always open Khōra from that new icon** before saving your first entries.
+* **On Android (Chrome):**
+  1. Open [khora-act.pages.dev](https://khora-act.pages.dev/) in **Chrome**.
+  2. Open the **⋮** menu and tap **“Install app”**. *(If Chrome shows the “Tap to copy the URL for this app” notification on launch, that's a standard Android PWA notice — long-press the notification to silence that channel).*
 
 > [!TIP]
-> **Want to look around before writing anything personal?** On first launch you will see a few sample entries labeled `🧪 Guide Example` so the app doesn't feel cold or blank. Whenever you're ready to start fresh, clear them all in one tap with **`🧹 Remove Examples`**.
+> **Just want to look around before installing?** On first launch you will see a few sample entries labeled `🧪 Guide Example` so you can explore every screen without writing anything personal. Once installed and ready to start fresh, clear them all in one tap with **`🧹 Remove Examples`**.
 
 ## ✨ How it supports you day to day
 
@@ -83,29 +102,10 @@ When something feels heavy inside, you don't need complex menus. The home screen
 
 ## 🔒 Privacy & calm design
 
-* **100% local-first, no accounts, no third-party cloud:** zero sign-ups, zero trackers, and no external servers reading your journal. Everything lives in your browser (or on your own server if you self-host).
+* **100% local-first, no accounts, no third-party cloud:** zero sign-ups, zero trackers, and no external servers reading your journal. Everything lives in your installed app (or on your own server if you self-host).
 * **True encryption lock (`AES-256`):** under **⚙️ Settings → Privacy** you can protect your space with a **PIN / password** and quick **FaceID or fingerprint** unlock, encrypting local storage.
 * **An interface designed to lower your heart rate:** **Light & Dark** modes, 4 curated editorial palettes (*Oat & Clay*, *Paper & Moss*, *Sepia & Parchment*, *Mist & Pastel*), an **exportable custom theme (`khora-theme.json`)**, two surface finishes (*Notebook* or *Linen*), and instant **Spanish / English** switching.
 * **Your data travels with you:** export or import `.json` backups anytime from **⚙️ Settings → Data** to save them in *Files, iCloud Drive, or Google Drive*.
-
-<a id="mobile"></a>
-
-<details>
-<summary><strong>📲 How to install Khōra on your phone (iPhone & Android) with no app store</strong></summary>
-
-<br />
-
-Khōra is a Progressive Web App (**PWA**): it works offline and full-screen just like a native app.
-
-* **On iPhone / iPad (Safari):**
-  1. Open [khora-act.pages.dev](https://khora-act.pages.dev/) in **Safari**.
-  2. Tap **Share** (⬆️) and choose **“Add to Home Screen”**.
-  3. **Always open Khōra from that new icon.** *(Tip: do this before saving real entries so your data doesn't stay isolated in a temporary Safari tab).*
-* **On Android (Chrome):**
-  1. Open [khora-act.pages.dev](https://khora-act.pages.dev/) in **Chrome**.
-  2. Open the **⋮** menu and tap **“Install app”**. *(If Chrome shows the “Tap to copy the URL for this app” notification on launch, that's a standard Android PWA notice — long-press the notification to silence that channel).*
-
-</details>
 
 ---
 
