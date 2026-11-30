@@ -1829,8 +1829,9 @@ class AppController {
     const localizedMsg = window.i18n?.translateText ? window.i18n.translateText(message) : message;
     const resolvedType = type || (/no se pudo|incorrect|inv[aá]lid|error|escribe|elige|por favor|nombra|completa|primero/i.test(message) ? 'warn' : 'ok');
 
-    // Keep only the latest subtle pill so notifications never stack over the UI
-    container.innerHTML = '';
+    // Keep only the latest subtle pill so notifications never stack over the UI.
+    // Never touch the PWA update toast: it is actionable and must survive until the user reacts to it.
+    container.querySelectorAll('.toast:not(#pwa-update-toast)').forEach((el) => el.remove());
 
     const toast = document.createElement('div');
     toast.className = `toast toast-${resolvedType}`;

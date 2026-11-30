@@ -1804,10 +1804,6 @@ button.breathing-orb {
   flex-shrink: 0;
 }
 
-.toast-info .toast-dot {
-  background-color: var(--sage-500);
-}
-
 .toast-warn .toast-dot {
   background-color: var(--accent-tension);
 }
