@@ -1359,10 +1359,6 @@ blockquote {
   border-color: var(--border-subtle);
 }
 
-.toast.toast-update {
-  border-radius: var(--radius-lg);
-}
-
 [data-buttons="editorial"] .toast-update-btn {
   border-radius: var(--radius-sm);
 }
