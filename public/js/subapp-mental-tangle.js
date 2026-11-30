@@ -407,9 +407,10 @@ class MentalTangleApp {
     });
 
     document.getElementById('btn-tangle-next-1')?.addEventListener('click', () => {
-      const text = (document.getElementById('tangle-brain-dump')?.value ?? this.draftBrainDump).trim();
+      const dumpEl = document.getElementById('tangle-brain-dump');
+      const text = (dumpEl?.value ?? this.draftBrainDump).trim();
       if (!text) {
-        window.app?.showToast?.('Escribe unas líneas primero para sacar la maraña fuera.');
+        window.KhoraUI?.showInlineHint?.(dumpEl, 'Escribe unas líneas primero para sacar la maraña fuera.');
         return;
       }
       this.draftBrainDump = text;
@@ -455,7 +456,8 @@ class MentalTangleApp {
         .filter(Boolean)
         .slice(0, MentalTangleApp.MAX_THREADS);
       if (cleaned.length === 0) {
-        window.app?.showToast?.('Nombra al menos 1 hilo principal para verlo con perspectiva.');
+        const firstInput = document.querySelector('.tangle-thread-input');
+        window.KhoraUI?.showInlineHint?.(firstInput, 'Nombra al menos 1 hilo principal para verlo con perspectiva.');
         return;
       }
       const saved = window.stateManager.addMentalTangle({
