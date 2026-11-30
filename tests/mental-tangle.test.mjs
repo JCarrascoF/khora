@@ -254,9 +254,11 @@ test('Mental tangle is wired in index.html, sw.js, app.js, and EN i18n dictionar
   assert.match(swSrc, /subapp-mental-tangle\.js/);
   assert.match(appSrc, /'mental-tangle'/);
   assert.match(appSrc, /Despejar la Maraña/);
+  assert.match(appSrc, /Se me mezclan varios frentes/);
 
   const requiredKeys = [
     'Despejar la Maraña',
+    'Se me mezclan varios frentes',
     '1. Descargar',
     '2. Extraer',
     '3. Releer',
@@ -264,7 +266,8 @@ test('Mental tangle is wired in index.html, sw.js, app.js, and EN i18n dictionar
     'Conectar valor',
     'Derivar a…',
     'Ya no pesa',
-    'Dejar reposar y volver luego',
+    'Dejar reposar',
+    'Nuevo vaciado',
     'Ver vaciado original (plegado)'
   ];
   for (const key of requiredKeys) {

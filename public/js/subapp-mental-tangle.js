@@ -111,15 +111,36 @@ class MentalTangleApp {
     if (!container) return;
 
     let stepHtml = '';
+    let footerHtml = '';
     switch (this.currentStep) {
       case 1:
         stepHtml = this.renderStep1();
+        footerHtml = `
+          <button type="button" class="btn-secondary" disabled>Atrás</button>
+          <button type="button" class="btn-primary" id="btn-tangle-next-1">
+            Extraer 1–3 hilos
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        `;
         break;
       case 2:
         stepHtml = this.renderStep2();
+        footerHtml = `
+          <button type="button" class="btn-secondary" id="btn-tangle-prev-2">← Atrás</button>
+          <button type="button" class="btn-primary" id="btn-tangle-save-2">
+            Mirar con aire
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        `;
         break;
       case 3:
         stepHtml = this.renderStep3();
+        footerHtml = this.getActiveTangle()
+          ? `
+            <button type="button" class="btn-secondary" id="btn-tangle-new">Nuevo vaciado</button>
+            <button type="button" class="btn-primary" id="btn-tangle-rest">Dejar reposar</button>
+          `
+          : `<button type="button" class="btn-primary" id="btn-tangle-new">Empezar vaciado</button>`;
         break;
     }
 
@@ -134,7 +155,8 @@ class MentalTangleApp {
         navAriaLabel: 'Pasos de Despejar la maraña',
         helpTopic: 'mental-tangle',
         bodyId: 'mental-tangle-body',
-        stepHtml
+        stepHtml,
+        footerHtml
       })}
 
       ${showRecent ? this.renderRecentTangles(tangles) : ''}
@@ -200,14 +222,6 @@ class MentalTangleApp {
           ` : ''}
         </div>
       </div>
-
-      <div class="act-typeform-footer">
-        <button type="button" class="btn-secondary" disabled>Atrás</button>
-        <button type="button" class="btn-primary" id="btn-tangle-next-1">
-          Extraer 1–3 hilos
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-        </button>
-      </div>
     `;
   }
 
@@ -248,14 +262,6 @@ class MentalTangleApp {
           </button>
         ` : ''}
       </div>
-
-      <div class="act-typeform-footer">
-        <button type="button" class="btn-secondary" id="btn-tangle-prev-2">← Atrás</button>
-        <button type="button" class="btn-primary" id="btn-tangle-save-2">
-          Mirar con aire
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-        </button>
-      </div>
     `;
   }
 
@@ -266,9 +272,6 @@ class MentalTangleApp {
       return `
         <div class="act-step-header">
           <h3 class="act-step-question">No hay hilos activos ahora</h3>
-        </div>
-        <div class="act-typeform-footer">
-          <button type="button" class="btn-primary" id="btn-tangle-new">Empezar un vaciado</button>
         </div>
       `;
     }
@@ -373,11 +376,6 @@ class MentalTangleApp {
           <div class="tangle-raw-disclosure-body">${esc(tangle.brainDump)}</div>
         </details>
       ` : ''}
-
-      <div class="act-typeform-footer tangle-review-footer">
-        <button type="button" class="btn-secondary" id="btn-tangle-new">+ Nuevo vaciado</button>
-        <button type="button" class="btn-primary" id="btn-tangle-rest">Dejar reposar y volver luego</button>
-      </div>
     `;
   }
 

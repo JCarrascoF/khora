@@ -148,7 +148,7 @@
       "file": "public/js/subapp-mental-tangle.js",
       "render_method": "render",
       "parent": "home",
-      "trigger": "Click en opción 'Tengo mil cosas cruzadas y no sé por dónde empezar' de Inicio",
+      "trigger": "Click en opción 'Se me mezclan varios frentes' de Inicio",
       "archetype": "multi-step-form",
       "characteristics": ["stepper-pills", "bottom-actions-bar", "help-trigger"],
       "css_selectors": [".tangle-review-list", ".tangle-thread-card", ".tangle-raw-disclosure"],

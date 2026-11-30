@@ -214,6 +214,14 @@ test('AppController routes calendar/calendario to InsightApp calendario tab and 
   // Ensure touch-sticky :hover on climate flow cards stays guarded by @media (hover: hover)
   const surfacesSource = fs.readFileSync(path.join(ROOT, 'public/css/surfaces.css'), 'utf8');
   assert.match(surfacesSource, /@media \(hover: hover\)\s*\{\s*\.climate-tone-flow-card:hover/);
+
+  // Month/year picker renders when toggled
+  insightApp.showCalendarMonthPicker = true;
+  insightApp.calendarPickerYear = 2025;
+  insightApp.render();
+  assert.match(insightView.innerHTML, /cal-month-picker/);
+  assert.match(insightView.innerHTML, /2025/);
+  assert.match(insightView.innerHTML, /data-cal-pick-month="0"/);
 });
 
 test('openEmotionalCheckinFlow uses Typeform shell without date picker and exposes life areas in KhoraClimate', () => {

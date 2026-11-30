@@ -649,6 +649,12 @@ blockquote {
 }
 
 @media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([readonly]),
+  textarea:not([readonly]),
+  select {
+    font-size: 16px !important;
+  }
+
   .app-header,
   .context-subnav,
   .app-main,
@@ -1578,6 +1584,7 @@ body.flow-immersive .subapp-section.active {
     align-items: center;
     flex-wrap: nowrap;
     gap: 8px;
+    overflow: hidden;
   }
 
   body.flow-immersive .act-typeform-footer > .btn-group {
@@ -1592,12 +1599,16 @@ body.flow-immersive .subapp-section.active {
   body.flow-immersive .act-typeform-footer .btn-primary,
   [data-theme="dark"] body.flow-immersive .act-typeform-footer .btn-primary {
     margin-left: 0;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
     min-height: var(--mobile-dock-btn-height);
     background-color: transparent;
     color: var(--text-primary);
     border: none;
     border-radius: 24px;
-    padding: 6px 16px;
+    padding: 6px 14px;
     font-weight: 600;
     opacity: 1;
     white-space: nowrap;
@@ -1610,13 +1621,17 @@ body.flow-immersive .subapp-section.active {
   }
 
   body.flow-immersive .act-typeform-footer .btn-secondary {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
     min-height: var(--mobile-dock-btn-height);
     background-color: transparent;
     border: none;
     border-radius: 24px;
     color: var(--text-muted);
     opacity: 0.72;
-    padding: 6px 14px;
+    padding: 6px 12px;
     font-weight: 500;
     white-space: nowrap;
   }
@@ -2233,6 +2248,11 @@ body.flow-immersive .subapp-section.active {
   border: none;
   border-radius: 0;
   padding: 18px 0;
+}
+
+:root #home-view .guided-triage-grid .triage-card:first-child,
+[data-surface="editorial"] #home-view .guided-triage-grid .triage-card:first-child {
+  padding-top: 3px;
 }
 
 :root .triage-card + .triage-card,
@@ -3370,14 +3390,38 @@ body.flow-immersive .subapp-section.active {
 .cal-layout {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 0;
+}
+
+.cal-layout > .card {
+  margin-bottom: 0;
+  padding-bottom: 18px;
+}
+
+.cal-layout > .card:first-child {
+  position: relative;
+  padding-top: 0;
+}
+
+.cal-layout > .card + .card {
+  padding-top: 18px;
+}
+
+[data-surface="lino"] .cal-layout {
+  gap: 14px;
+}
+
+[data-surface="lino"] .cal-layout > .card,
+[data-surface="lino"] .cal-layout > .card + .card {
+  padding-top: 20px;
+  padding-bottom: 20px;
 }
 
 .cal-month-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 14px 0 10px;
+  margin: 2px 0 10px;
 }
 
 .cal-month-title {
@@ -3385,6 +3429,123 @@ body.flow-immersive .subapp-section.active {
   font-size: 1.22rem;
   font-weight: 500;
   letter-spacing: -0.01em;
+}
+
+.cal-month-title-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 4px 10px;
+  color: var(--text-primary);
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.cal-month-chevron {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.cal-month-picker {
+  position: absolute;
+  top: 46px;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  padding: 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-elevated);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+
+[data-surface="lino"] .cal-month-picker {
+  background: var(--bg-surface);
+  left: 12px;
+  right: 12px;
+  top: 56px;
+}
+
+.cal-picker-year-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cal-picker-year-label {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  min-width: 48px;
+  text-align: center;
+}
+
+.cal-picker-today-btn {
+  margin-left: auto;
+  font-size: 0.8rem;
+}
+
+.cal-picker-months-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.cal-picker-month-btn {
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 7px 4px;
+  border-radius: 4px 4px 0 0;
+  border: 1px solid transparent;
+  border-bottom: 1.5px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.cal-picker-month-btn.is-active {
+  border-color: transparent;
+  border-bottom: 2px solid var(--sage-500);
+  background: color-mix(in srgb, var(--sage-500) 9%, transparent);
+  color: var(--sage-600);
+  font-weight: 600;
+}
+
+[data-buttons="editorial"] .cal-picker-month-btn {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+[data-buttons="editorial"] .cal-picker-month-btn.is-active {
+  border-color: var(--sage-500);
+  background: color-mix(in srgb, var(--sage-500) 13%, transparent);
+  color: var(--sage-600);
+}
+
+@media (hover: hover) {
+  .cal-month-title-btn:hover {
+    background: var(--bg-surface-elevated);
+  }
+
+  .cal-picker-month-btn:hover {
+    border-bottom-color: var(--sage-500);
+    color: var(--text-primary);
+  }
+
+  [data-buttons="editorial"] .cal-picker-month-btn:hover {
+    border-color: var(--sage-500);
+    background: var(--bg-surface-elevated);
+  }
 }
 
 .cal-weekdays {

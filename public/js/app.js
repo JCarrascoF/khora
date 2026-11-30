@@ -178,8 +178,8 @@ class AppController {
       'perfil-autobus': 'bus',
       'perfil-anclajes': 'anchors',
       'radar-patrones': 'patterns',
-      'insight': 'therapy',
-      'evolution': 'therapy',
+      'insight': 'calendar',
+      'evolution': 'calendar',
       'insight-terapia': 'therapy',
       'insight-historial': 'history',
       'insight-graficos': 'charts',
@@ -789,7 +789,8 @@ class AppController {
       window.brujulaValoresApp.render();
       window.brujulaValoresApp.bindEvents();
     } else if (sectionId === 'mental-tangle' && window.mentalTangleApp) {
-      this.setFlowImmersive(true);
+      const isEn = window.i18n?.getLang?.() === 'en';
+      this.setFlowImmersive(true, { label: isEn ? 'Untangle Mind' : 'Despejar la Maraña' });
       window.mentalTangleApp.onEnterView();
     } else if (sectionId === 'pills-anchors' && window.pildorasAnclajesApp) {
       window.pildorasAnclajesApp.render();
@@ -865,10 +866,11 @@ class AppController {
       {
         view: 'mental-tangle',
         primary: false,
-        title: 'Tengo mil cosas cruzadas y no sé por dónde empezar',
+        icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10"/><path d="M4 12h16"/><path d="M4 17h7"/><circle cx="18" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>`,
+        title: 'Se me mezclan varios frentes',
         does: isEn
-          ? 'Empty the tangle onto the screen, <span class="act-term" data-term="defusion">name 1–3 key threads</span>, and read them back with breathing room.'
-          : 'Saca la maraña fuera de la cabeza, <span class="act-term" data-term="defusion">nombra 1–3 hilos clave</span> y reléelos con aire.'
+          ? 'Empty the noise, pull out <span class="act-term" data-term="defusion">1–3 threads</span>, and read them with air.'
+          : 'Vacía el ruido, saca <span class="act-term" data-term="defusion">1–3 hilos</span> y míralos con aire.'
       },
       {
         view: 'toolkit',
