@@ -3203,10 +3203,12 @@ ${showAndroidUrlNote ? `
     toast.className = 'toast toast-update';
     toast.setAttribute('role', 'status');
     toast.innerHTML = `
-<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-<span>${t('Nueva versión de Khōra disponible')}</span>
-<button type="button" class="toast-update-btn" id="btn-pwa-apply-update">${t('Actualizar')}</button>
-<button type="button" class="toast-update-dismiss" id="btn-pwa-dismiss-update" aria-label="${t('Más tarde')}">&times;</button>
+<svg class="toast-update-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+<span class="toast-update-text">${t('Nueva versión de Khōra disponible')}</span>
+<div class="toast-update-actions">
+  <button type="button" class="toast-update-btn" id="btn-pwa-apply-update">${t('Actualizar')}</button>
+  <button type="button" class="toast-update-dismiss" id="btn-pwa-dismiss-update" aria-label="${t('Más tarde')}">&times;</button>
+</div>
 `;
 
     container.appendChild(toast);
@@ -3214,6 +3216,9 @@ ${showAndroidUrlNote ? `
     const applyBtn = toast.querySelector('#btn-pwa-apply-update');
     applyBtn?.addEventListener('click', () => {
       this.applyPwaUpdate(registration, applyBtn, toast);
+    });
+    toast.querySelector('#btn-pwa-dismiss-update')?.addEventListener('click', () => {
+      toast.remove();
     });
   }
 

@@ -1343,13 +1343,21 @@ blockquote {
   background-color: var(--bg-surface-elevated);
   color: var(--text-primary);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-full);
+  border-radius: 18px;
   box-shadow: none;
 }
 
 [data-surface="lino"] .toast {
   background-color: var(--bg-surface);
   border-color: var(--border-subtle);
+}
+
+.toast.toast-update {
+  border-radius: var(--radius-lg);
+}
+
+[data-buttons="editorial"] .toast-update-btn {
+  border-radius: var(--radius-sm);
 }
 
 /* Immersive Crisis ACT Mode */

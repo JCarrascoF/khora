@@ -1786,7 +1786,7 @@ button.breathing-orb {
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
   padding: 8px 16px;
-  border-radius: var(--radius-full);
+  border-radius: 18px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
   font-size: 0.83rem;
   font-weight: 500;
@@ -1993,26 +1993,52 @@ html:has(#feedback-modal-overlay.active) body {
 
 .toast.toast-update {
   pointer-events: auto;
-  flex-wrap: wrap;
-  max-width: min(92vw, 420px);
-  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  width: 100%;
+  max-width: min(92vw, 440px);
+  padding: 10px 12px 10px 14px;
   gap: 10px;
+  border-radius: var(--radius-lg);
+}
+
+.toast-update-icon {
+  flex-shrink: 0;
+  color: var(--sage-500);
+}
+
+.toast-update-text {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+  font-size: 0.82rem;
+}
+
+.toast-update-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
 }
 
 .toast-update-btn {
   background-color: var(--sage-500);
-  color: #fff;
+  color: var(--text-on-accent);
   border: none;
   border-radius: var(--radius-full);
-  padding: 5px 12px;
+  padding: 6px 12px;
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: opacity 0.2s ease, transform 0.15s ease;
 }
 
-.toast-update-btn:hover:not(:disabled) {
-  opacity: 0.92;
+@media (hover: hover) {
+  .toast-update-btn:hover:not(:disabled) {
+    opacity: 0.92;
+  }
 }
 
 .toast-update-btn:disabled {
@@ -2023,15 +2049,24 @@ html:has(#feedback-modal-overlay.active) body {
 .toast-update-dismiss {
   background: transparent;
   border: none;
-  color: var(--text-secondary);
-  font-size: 1.1rem;
+  color: var(--text-muted);
+  font-size: 1.15rem;
   line-height: 1;
-  padding: 2px 4px;
+  min-width: 28px;
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
   cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
-.toast-update-dismiss:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .toast-update-dismiss:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-surface-subtle);
+  }
 }
 
 @keyframes toastSlide {
