@@ -1,86 +1,130 @@
-![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-live-F38020)
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+<div align="center">
 
-🇪🇸 **Español** | 🇬🇧 [English](./README.en.md)
+<br />
 
-> 💻 **Probarlo ahora:** [https://khora-act.pages.dev/](https://khora-act.pages.dev/)
+<a href="https://khora-act.pages.dev/">
+  <img src="./public/icons/icon-512.svg" alt="Logo de Khōra" width="88" height="88" />
+</a>
 
-# Khōra — Tu espacio ACT
+# Khōra
 
-**Khōra** es un espacio personal, privado y sin distracciones pensado para acompañarte en el día a día desde la **Terapia de Aceptación y Compromiso (ACT)**.
+**Un refugio personal, privado y sin ruido para acompañarte desde la Terapia de Aceptación y Compromiso (ACT).**
 
-En filosofía griega, *khōra* significa *el espacio que da cabida sin juzgar*: un lugar donde observar lo que sientes (miedo, culpa, ansiedad, ganas de ceder), bajarle el ruido a los pensamientos y recordar hacia dónde quieres caminar según tus **valores**.
+[![Abrir aplicación](https://img.shields.io/badge/%E2%9C%A8_Probar_Kh%C5%8Dra-khora--act.pages.dev-C47C61?style=flat)](https://khora-act.pages.dev/)
+[![Privacidad](https://img.shields.io/badge/Privacidad-100%25_Local_%C2%B7_AES--256-6B7F73?style=flat)](#privacidad)
+[![PWA](https://img.shields.io/badge/App-Web_%C2%B7_iOS_%C2%B7_Android-85776B?style=flat)](#movil)
+[![Licencia: MIT](https://img.shields.io/badge/Licencia-MIT-A39585?style=flat)](./LICENSE)
 
-> **Sin cuentas, sin nube ajena y 100% privada:** todo lo que escribes vive en tu propio dispositivo y puedes protegerlo con **PIN/contraseña, FaceID o huella** (cifrado real `AES-256`). Disponible en **Español e Inglés** (`ES` / `EN` en Ajustes o en el pie).
->
-> **Diseño tranquilo y personalizable:** modo Claro/Oscuro, 4 paletas cuidadas (*Avena y Arcilla*, *Papel y Musgo*, *Sepia y Pergamino*, *Niebla y Pastel*) + **tema personal exportable (`khora-theme.json`)** y selector de superficie (*Cuaderno* con filetes de 1px o *Lino* con capas suaves).
+<p>
+  🇪🇸 <strong>Español</strong> · 🇬🇧 <a href="./README.en.md">English</a> · 🛠️ <a href="./docs/development.md">Documentación técnica</a>
+</p>
 
----
+<a href="https://khora-act.pages.dev/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/hero-es-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/hero-es-light.png" />
+    <img src="./docs/assets/hero-es-light.png" alt="Vista principal de Khōra en modo claro y oscuro" width="100%" />
+  </picture>
+</a>
 
-## ¿Qué puedes hacer en Khōra?
-
-### 1. 🔥 Ahora *(cuando estás en caliente o quieres practicar)*
-* **🌊 Siento una emoción intensa o bloqueo:** pones nombre exacto a lo que sientes, lo localizas en tu cuerpo y tomas distancia del pensamiento que lo alimenta.
-* **⚡ Toolkit:** ejercicios guiados en vivo para cortar el piloto automático (*Echar el Ancla / protocolo ACE*, *Decir NO en 15 segundos*, *Pausa de 2 minutos*, *Postura del SÍ*…).
-* **⚖️ Dudo qué hacer o temo ceder:** aclaras qué te está frenando y eliges un micro-paso fiel a ti en 2 pasos.
-* **🏳️ Acabo de ceder (*Paz Falsa*):** registras cuándo dijiste «sí» queriendo decir «no» para hacer visible su desgaste real.
-
----
-
-### 2. 🧭 Yo *(tu mapa personal a medio plazo)*
-* **💎 Mis Valores:** define qué persona quieres ser en tus 5 ámbitos vitales (*Pareja, Trabajo, Familia, Amistad y Conmigo Mismo*), fija tu **Valor Faro Principal** y registra cada paso que das.
-* **🧭 Mi Foco y Patrones:** anota qué situación tienes en mente, qué barreras se activan y diseña pequeños experimentos semanales para romper bucles repetitivos.
-* **🚌 Mi Autobús ACT:** un esquema visual donde pones nombre a tus miedos y culpas habituales (*los pasajeros*) y practicas cómo mandarlos a los asientos traseros sin entregarles el volante.
-* **🔒 Mis Anclajes:** frases corta que te recuerdan hacia dónde vas, disponibles siempre a mano.
+</div>
 
 ---
 
-### 3. 🕒 Evolución y Terapia *(el icono de reloj arriba a la derecha)*
-* **🛋️ Cuaderno de Terapia:** apunta lo que descubras entre sesiones y genera con un clic un **resumen clínico listo para copiar y llevar a tu psicólogo/a**.
-* **🌱 Historial en Frío:** revisa momentos pasados con calma para integrar aprendizajes con perspectiva.
-* **📈 Gráficos y Hexaflex:** visualiza cómo evolucionas en flexibilidad psicológica y en tus elecciones guiadas por valores.
+## 🌿 ¿Qué es Khōra?
+
+En filosofía griega, *khōra* significa **«el espacio que da cabida sin juzgar»**.
+
+**Khōra** nace con esa misma idea: ofrecerte un lugar tranquilo donde parar cuando tienes la cabeza a mil, poner nombre a lo que sientes (miedo, culpa, ansiedad, ganas de ceder), bajarle el volumen a la rumiación y recordar hacia dónde quieres caminar según tus **valores** — sin anuncios, sin redes sociales, sin rachas que metan presión y sin que tus datos salgan de tu dispositivo.
+
+> [!TIP]
+> **¿Quieres curiosear antes de escribir nada tuyo?** Al entrar por primera vez verás unos pocos registros marcados como `🧪 Ejemplo guía` para que el espacio no esté frío ni en blanco. Cuando quieras empezar de cero, puedes borrarlos todos de un toque con **`🧹 Quitar ejemplos`**.
+
+## ✨ Cómo te acompaña en el día a día
+
+| **1. En caliente · *Espacio ACT*** | **2. Tu brújula · *Mis Valores*** | **3. Perspectiva · *Hexaflex*** |
+| :---: | :---: | :---: |
+| <img src="./docs/assets/mobile-act-space-es.png" alt="Rueda emocional de Espacio ACT en móvil" width="250" /> | <img src="./docs/assets/mobile-values-es.png" alt="Tarjeta de Valor Principal en móvil" width="250" /> | <img src="./docs/assets/mobile-charts-es.png" alt="Radar de Flexibilidad Psicológica Hexaflex en móvil" width="250" /> |
+| *Rueda emocional y flujo inmersivo paso a paso* | *Valores faro, conductas visibles e incomodidad dispuesta* | *Mapa de flexibilidad psicológica en los 6 procesos ACT* |
+
+### 1. En caliente · *«Ahora»*
+
+Cuando algo aprieta por dentro, no necesitas menús complicados. La pantalla de inicio parte de cómo estás tú en este momento:
+
+| Si ahora mismo sientes que… | Khōra te abre… |
+| :--- | :--- |
+| 🌊 **Tienes la cabeza a mil o algo te pesa** | **Espacio ACT** — pon en palabras lo que sientes, ubícalo en el cuerpo y suelta la pelea mental paso a paso. |
+| 🧶 **Se te mezclan varios frentes a la vez** | **Despejar la Maraña** — vacía el ruido por escrito, destila 1–3 hilos clave y míralos con aire sin convertirlos en tareas urgentes. |
+| ⚡ **Vas acelerado/a y necesitas parar 1 minuto** | **Botiquín** — pausas guiadas en vivo para cortar el piloto automático (*Echar el Ancla / protocolo ACE*, *Decir NO en 15s*, *Pausa de 2 min*, *Postura del SÍ*…). |
+| 🧭 **Te bloquea una decisión o decir «no»** | **Brújula de Valores** — distingue qué miedo te está frenando y elige un micro-paso con sentido para ti. |
+| 🏳️ **Has dicho «sí» queriendo decir «no»** | **Espejo de la Paz Falsa** — anota cuándo cediste por compromiso para hacer visible su desgaste real y cuidar tus límites. |
+| 🌤️ **Solo quieres apuntar cómo estás** | **Clima Emocional** — un registro de 10 segundos sin juzgar sobre tu tono actual, qué notas y cómo lo llevas. |
+
+### 2. Tu brújula a medio plazo · *«Yo»*
+
+* **💎 Mis Valores:** define qué persona eliges ser en 5 áreas vitales (*Pareja, Trabajo, Familia, Amistad y Conmigo Mismo*), marca tu **Valor Faro Principal** y anota los pasos que vas dando.
+* **🚌 Mi Autobús ACT:** pon nombre a tus miedos y culpas habituales (*los pasajeros*) y practica cómo llevarlos detrás sin entregarles el volante.
+* **🔄 Mis Patrones:** detecta tus bucles recurrentes de evitación o complacencia y diseña pequeños experimentos amables para probar respuestas nuevas.
+* **⚓ Mis Anclajes:** frases breves que te devuelven a tu centro cuando arrecia el ruido, siempre a mano.
+
+### 3. Perspectiva y consulta · *«Evolución»*
+
+* **🛋️ Cuaderno de Terapia:** guarda descubrimientos entre sesiones y genera con un clic un **resumen claro listo para copiar y llevar a tu psicólogo/a**.
+* **🗓️ Calendario de Clima e Historial en Frío:** observa el mapa de tus días sin juicio y relee episodios pasados cuando ya ha bajado la ola.
+* **📈 Gráficos y Hexaflex:** visualiza cómo evoluciona tu flexibilidad psicológica y el peso de tus elecciones guiadas por valores.
+
+### 4. Ir a tu ritmo · *«Aprender»*
+
+* **📖 Lecturas y Talleres ACT:** fundamentos claros por áreas, ejercicios interactivos como el *Deconstructor «Yo Soy»* o *El Pivote (del dolor al anhelo)*, una introducción breve a ACT y la **Guía de uso de Khōra**.
 
 ---
 
-### 4. 📖 Aprender *(para ir a tu ritmo)*
-* **📖 Lecturas y Conceptos ACT:** fundamentos, talleres y lecturas organizadas por área, *Deconstructor «Yo Soy»* y *El Pivote (del dolor al anhelo)*.
-* **🧭 Introducción a ACT:** una guía corta para situarte antes de empezar a practicar.
-* **🗺️ Guía de uso de Khōra:** un recorrido por cada función de la app; la encuentras desde el **Home**, desde *Aprender* o desde **⚙️ Configuración → Acerca de**.
+<a id="privacidad"></a>
+
+## 🔒 Privacidad y calma visual
+
+* **100 % local-first, sin cuentas ni nube ajena:** no hay registro, ni rastreadores, ni servidores externos leyendo tu diario. Todo vive en tu navegador (o en tu propio servidor si decides auto-alojarla).
+* **Candado real (`AES-256`):** desde **⚙️ Configuración → Privacidad** puedes proteger tu espacio con **PIN / contraseña** y desbloqueo rápido con **FaceID o huella**, cifrando el almacenamiento local.
+* **Una interfaz pensada para bajar pulsaciones:** modo **Claro y Oscuro**, 4 paletas editoriales (*Avena y Arcilla*, *Papel y Musgo*, *Sepia y Pergamino*, *Niebla y Pastel*), **tema personal exportable (`khora-theme.json`)**, dos acabados de superficie (*Cuaderno* o *Lino*) e idioma **Español / Inglés** al vuelo.
+* **Tus datos viajan contigo:** exporta o importa copias de seguridad en `.json` cuando quieras desde **⚙️ Configuración → Datos** para guardarlas en *Archivos, iCloud Drive o Google Drive*.
+
+<a id="movil"></a>
+
+<details>
+<summary><strong>📲 ¿Cómo usarla como app en tu móvil (iPhone y Android) sin pasar por tiendas?</strong></summary>
+
+<br />
+
+Khōra es una aplicación web progresiva (**PWA**): funciona sin conexión y a pantalla completa como una app nativa.
+
+* **En iPhone / iPad (Safari):**
+  1. Abre [khora-act.pages.dev](https://khora-act.pages.dev/) en **Safari**.
+  2. Toca **Compartir** (⬆️) y elige **«Añadir a pantalla de inicio»**.
+  3. **Ábrela siempre desde ese nuevo icono.** *(Consejo: hazlo antes de guardar tus primeros registros reales para que no se queden aislados en una pestaña temporal de Safari).*
+* **En Android (Chrome):**
+  1. Abre [khora-act.pages.dev](https://khora-act.pages.dev/) en **Chrome**.
+  2. Abre el menú **⋮** y pulsa **«Instalar aplicación»**. *(Si al abrirla ves el aviso de Chrome «Toca para copiar la URL de esta aplicación», es un aviso estándar de Android para cualquier PWA; mantenlo pulsado para silenciar ese canal).*
+
+</details>
 
 ---
 
-## Privacidad, copias de seguridad y uso en el móvil
-
-* **Tus datos son solo tuyos:** Khōra no tiene anuncios, rastreadores ni base de datos central en internet.
-* **Protégela de ojos ajenos:** desde **⚙️ Configuración → Bloqueo de Privacidad y Cifrado (AES-256)** puedes poner un **PIN / contraseña** y activar **FaceID / Huella** para que nadie pueda abrirla ni leer el almacenamiento interno.
-* **📲 Úsala como App en tu móvil (sin descargar de tiendas):**
-  * **iPhone / iPad (Safari):** abre la URL en Safari → pulsa **Compartir** (⬆️) → **«Añadir a pantalla de inicio»** → **ábrela siempre desde el nuevo icono**. *(Importante: en iPhone haz esto antes de guardar datos reales para que no queden aislados en una pestaña temporal.)*
-  * **Android (Chrome):** abre la URL → menú **⋮** → **«Instalar aplicación»**. *(Nota: al abrir la app instalada, Chrome muestra siempre la notificación «Toca para copiar la URL de esta aplicación»; es normal en cualquier PWA y puedes ocultarla manteniendo pulsada la notificación para desactivar solo ese canal.)*
-* **Mueve tus datos entre dispositivos:** en **⚙️ Configuración → Copias de Seguridad** puedes exportar/importar un archivo `.json` en cualquier momento o guardarlo con 1 toque en *Archivos / iCloud Drive / Google Drive*.
-
-*(La app arranca con unos pocos **ejemplos guía** marcados con `🧪 Ejemplo guía` para que no la veas vacía; puedes editarlos o borrarlos todos de golpe pulsando **`🧹 Quitar ejemplos`**.)*
+> [!NOTE]
+> **Un recordatorio importante:** Khōra es una herramienta personal de autoconocimiento, registro y práctica cotidiana inspirada en la Terapia de Aceptación y Compromiso (ACT). **No es un servicio médico ni sustituye el acompañamiento profesional en salud mental.**
 
 ---
 
-## Nota importante
+## 🛠️ Desarrollo, auto-alojamiento y comunidad
 
-Khōra es una herramienta personal de autoconocimiento, registro y práctica cotidiana inspirada en la Terapia de Aceptación y Compromiso (ACT). **No es un servicio médico ni sustituye el acompañamiento profesional en salud mental.**
+¿Quieres ejecutar Khōra en local, desplegar tu propia instancia (en Cloudflare Pages gratis o con Docker + SQLite opcional) o echar una mano con el código?
 
----
-
-## ¿Eres desarrollador o quieres alojar tu propia instancia?
-
-Consulta toda la documentación técnica (arquitectura, cifrado `AES-256-GCM`, despliegue gratuito en Cloudflare Pages y Docker con SQLite opcional) en **[docs/development.md](docs/development.md)**.
-
----
-
-## 🗺️ Roadmap
-
-Si quieres contribuir, revisa las issues etiquetadas con [`good first issue`](https://github.com/JCarrascoF/khora/labels/good%20first%20issue). También puedes proponer nuevas ideas en las [Discussions](https://github.com/JCarrascoF/khora/discussions).
+* 📘 **[Documentación técnica (`docs/development.md`)](./docs/development.md)** — arquitectura sin dependencias pesadas, cifrado `AES-256-GCM`, pruebas y despliegue.
+* 🤝 **[Guía de contribución (`CONTRIBUTING.md`)](./CONTRIBUTING.md)** · **[Código de conducta](./CODE_OF_CONDUCT.md)** · **[Seguridad](./SECURITY.md)**.
+* 🗺️ **Ideas y mejoras:** echa un vistazo a las issues con [`good first issue`](https://github.com/JCarrascoF/khora/labels/good%20first%20issue) o comparte propuestas en [Discussions](https://github.com/JCarrascoF/khora/discussions).
 
 ---
 
 <p align="center">
-  Creado con ❤️ por <a href="https://github.com/jcarrascof">@jcarrascof</a> ·
-  <a href="https://ko-fi.com/jcarrascof">☕ Apoyar el proyecto en Ko-fi</a>
+  Hecho con calma y ❤️ por <a href="https://github.com/jcarrascof">@jcarrascof</a> ·
+  <a href="https://ko-fi.com/jcarrascof">☕ Invitar a un café en Ko-fi</a>
 </p>
