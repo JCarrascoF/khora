@@ -2716,14 +2716,14 @@ body.flow-immersive .subapp-section.active {
 .modal-overlay {
   align-items: flex-start;
   justify-content: center;
-  padding: calc(clamp(20px, 6dvh, 56px) + env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+  padding: calc(var(--modal-top-offset) + env(safe-area-inset-top)) var(--page-gutter) max(20px, env(safe-area-inset-bottom));
   overscroll-behavior: contain;
 }
 
 .modal-card {
   max-width: min(92vw, 680px);
   max-height: 88dvh;
-  max-height: min(88dvh, calc(100dvh - clamp(20px, 6dvh, 56px) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  max-height: min(88dvh, calc(100dvh - var(--modal-top-offset) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 28px 30px 24px;
@@ -2731,7 +2731,7 @@ body.flow-immersive .subapp-section.active {
 
 @media (max-width: 600px) {
   .modal-overlay {
-    padding: calc(clamp(20px, 6dvh, 56px) + env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+    padding: calc(var(--modal-top-offset) + env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
   }
 
   .modal-card {
@@ -2747,7 +2747,7 @@ body.flow-immersive .subapp-section.active {
 
 /* Keep Settings modal height steady across tab switches */
 .modal-card:has(#storage-mode-modal-root) {
-  min-height: min(620px, 80dvh, calc(100dvh - clamp(20px, 6dvh, 56px) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  min-height: min(620px, 80dvh, calc(100dvh - var(--modal-top-offset) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
   display: flex;
   flex-direction: column;
 }

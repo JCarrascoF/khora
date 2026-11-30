@@ -40,7 +40,7 @@ html, body {
 .app-splash {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: var(--z-splash);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -132,7 +132,7 @@ html, body {
   .app-header-desktop {
     display: flex;
     align-items: center;
-    padding: 14px 20px 6px;
+    padding: 14px var(--page-gutter) 6px;
   }
 }
 
@@ -140,12 +140,12 @@ html, body {
 .app-header {
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: var(--z-header);
   background-color: rgba(var(--bg-surface), 0.85);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(var(--blur-surface));
+  -webkit-backdrop-filter: blur(var(--blur-surface));
   border-bottom: 1px solid var(--border-subtle);
-  padding: 10px 20px;
+  padding: 10px var(--page-gutter);
   min-height: 48px;
   display: flex;
   align-items: center;
@@ -408,7 +408,7 @@ html, body {
 /* Main Content Area */
 .app-main {
   flex: 1;
-  padding: 20px;
+  padding: var(--page-gutter);
   position: relative;
   overflow-x: hidden;
   overflow-x: clip;
@@ -1722,11 +1722,11 @@ button.breathing-orb {
   background-color: var(--modal-overlay);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  z-index: 50;
+  z-index: var(--z-modal-overlay);
   display: none;
   align-items: flex-start;
   justify-content: center;
-  padding: calc(clamp(20px, 6dvh, 56px) + env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+  padding: calc(var(--modal-top-offset) + env(safe-area-inset-top)) var(--page-gutter) max(20px, env(safe-area-inset-bottom));
   overscroll-behavior: contain;
 }
 
@@ -3070,13 +3070,13 @@ button:disabled {
 
 @media (max-width: 600px) {
   .modal-overlay {
-    padding: calc(clamp(20px, 6dvh, 56px) + env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+    padding: calc(var(--modal-top-offset) + env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
     align-items: flex-start;
   }
 
   .modal-card {
     max-height: 88dvh;
-    max-height: min(88dvh, calc(100dvh - clamp(20px, 6dvh, 56px) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+    max-height: min(88dvh, calc(100dvh - var(--modal-top-offset) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
     padding: 20px 18px 18px;
     border-radius: var(--radius-lg);
   }

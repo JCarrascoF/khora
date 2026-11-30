@@ -96,13 +96,13 @@ function loadAppController() {
 test('CSS anchors all #app-modal overlays consistently at the top over the app', () => {
   assert.match(
     stylesCss,
-    /\.modal-overlay\s*\{[^}]*align-items:\s*flex-start;[^}]*padding:\s*calc\(clamp\(20px,\s*6dvh,\s*56px\)\s*\+\s*env\(safe-area-inset-top\)\)/s,
-    'styles.css .modal-overlay must align flex-start with top safe-area clamp padding'
+    /\.modal-overlay\s*\{[^}]*align-items:\s*flex-start;[^}]*padding:\s*calc\(var\(--modal-top-offset\)\s*\+\s*env\(safe-area-inset-top\)\)/s,
+    'styles.css .modal-overlay must align flex-start with top safe-area --modal-top-offset padding'
   );
   assert.match(
     surfacesCss,
-    /\.modal-overlay\s*\{[^}]*align-items:\s*flex-start;[^}]*padding:\s*calc\(clamp\(20px,\s*6dvh,\s*56px\)\s*\+\s*env\(safe-area-inset-top\)\)/s,
-    'surfaces.css .modal-overlay must anchor all modals using the Settings top offset'
+    /\.modal-overlay\s*\{[^}]*align-items:\s*flex-start;[^}]*padding:\s*calc\(var\(--modal-top-offset\)\s*\+\s*env\(safe-area-inset-top\)\)/s,
+    'surfaces.css .modal-overlay must anchor all modals using --modal-top-offset'
   );
 
   assert.equal(
